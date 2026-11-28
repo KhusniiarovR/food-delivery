@@ -1,0 +1,28 @@
+from fastapi import FastAPI, Depends
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+
+
+app = FastAPI(
+    title="Food Delivery API",
+    description="Backend API for a food delivery application",
+    version="1.0.0"
+)
+
+
+@app.get("/")
+def root():
+    return {"message": "Food Delivery API is running!"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
+@app.get("/db-check")
+def db_check(db: Session = Depends(get_db)):
+    result = db.execute(text("SELECT 1"))
+    return {"database": result.scalar()}
