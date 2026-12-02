@@ -1,0 +1,168 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.models.category import Category
+from app.models.product import Product
+from app.schemas.product import (
+    ProductCreate,
+    ProductResponse,
+    ProductUpdate,
+)
+
+router = APIRouter(
+    prefix="/products",
+    tags=["Products"],
+)
+
+@router.get("/", response_model=list[ProductResponse])
+def get_products(
+    category_id: int | None = None,
+    is_available: bool | None = None,
+    db: Session = Depends(get_db),
+):
+    query = select(Product)
+
+    if category_id is not None:
+        query = query.where(Product.category_id == category_id)
+
+    if is_available is not None:
+        query = query.where(Product.is_available == is_available)
+
+    query = query.order_by(Product.id)
+
+    result = db.scalars(query).all()
+
+    return result
+
+
+@router.get("/{product_id}", response_model=ProductResponse)
+def get_product(
+    product_id: int,
+    db: Session = Depends(get_db),
+):
+    product = db.get(Product, product_id)
+
+    if product is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found",
+        )
+
+    return product
+
+
+@router.post(
+    "/",
+    response_model=ProductResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_product(
+    product_data: ProductCreate,
+    db: Session = Depends(get_db),
+):
+    category = db.get(Category, product_data.category_id)
+
+    if category is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Category not found",
+        )
+
+    product = Product(**product_data.model_dump())
+
+    db.add(product)
+
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+
+        if "products_category_id_name_key" in str(error.orig):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Product with this name already exists in this category",
+            )
+
+        raise
+
+    db.refresh(product)
+
+    return product
+
+
+@router.patch(
+    "/{product_id}",
+    response_model=ProductResponse,
+)
+def update_product(
+    product_id: int,
+    product_data: ProductUpdate,
+    db: Session = Depends(get_db),
+):
+    product = db.get(Product, product_id)
+
+    if product is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found",
+        )
+
+    update_data = product_data.model_dump(exclude_unset=True)
+
+    for field in ("category_id", "name", "price", "is_available"):
+        if field in update_data and update_data[field] is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=f"{field} cannot be null",
+            )
+
+    if "category_id" in update_data:
+        category = db.get(Category, update_data["category_id"])
+
+        if category is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Category not found",
+            )
+
+    for field, value in update_data.items():
+        setattr(product, field, value)
+
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+
+        if "products_category_id_name_key" in str(error.orig):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Product with this name already exists in this category",
+            )
+
+        raise
+
+    db.refresh(product)
+    return product
+
+
+@router.delete(
+    "/{product_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_product(
+    product_id: int,
+    db: Session = Depends(get_db),
+):
+    product = db.get(Product, product_id)
+
+    if product is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found",
+        )
+
+    db.delete(product)
+    db.commit()

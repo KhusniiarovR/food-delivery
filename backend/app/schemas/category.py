@@ -9,11 +9,18 @@ class CategoryCreate(BaseModel):
 
 
 class CategoryUpdate(BaseModel):
-    name: str = Field(default=None, min_length=1, max_length=100)
+    name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=100,
+    )
     description: str | None = None
     image_url: str | None = None
-    display_order: int = Field(default=None, ge=0)
-    is_active: bool = None
+    display_order: int | None = Field(
+        default=None,
+        ge=0,
+    )
+    is_active: bool | None = None
 
 
 class CategoryResponse(BaseModel):

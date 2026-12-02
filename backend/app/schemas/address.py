@@ -18,9 +18,9 @@ class AddressCreate(BaseModel):
 class AddressUpdate(BaseModel):
     label: str | None = Field(default=None, max_length=50)
 
-    city: str = Field(default=None, min_length=1, max_length=50)
-    street: str = Field(default=None, min_length=1, max_length=50)
-    building: str = Field(default=None, min_length=1, max_length=50)
+    city: str | None = Field(default=None, min_length=1, max_length=50)
+    street: str | None = Field(default=None, min_length=1, max_length=50)
+    building: str | None = Field(default=None, min_length=1, max_length=50)
 
     apartment: str | None = Field(default=None, max_length=50)
     entrance: str | None = Field(default=None, max_length=50)

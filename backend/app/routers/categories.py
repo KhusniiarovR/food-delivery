@@ -84,6 +84,13 @@ def update_category(
 
     update_data = category_data.model_dump(exclude_unset=True)
 
+    for field in ("name", "display_order", "is_active"):
+        if field in update_data and update_data[field] is None:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{field} cannot be null",
+            )
+
     for field, value in update_data.items():
         setattr(category, field, value)
 

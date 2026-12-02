@@ -13,12 +13,17 @@ class ProductCreate(BaseModel):
 
 
 class ProductUpdate(BaseModel):
-    category_id: int = Field(default=None)
-    name: str = Field(default=None, min_length=1, max_length=100)
+    category_id: int | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = None
-    price: Decimal = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    price: Decimal | None = Field(
+        default=None,
+        ge=0,
+        max_digits=10,
+        decimal_places=2,
+    )
     image_url: str | None = None
-    is_available: bool = None
+    is_available: bool | None = None
 
 
 class ProductResponse(BaseModel):
