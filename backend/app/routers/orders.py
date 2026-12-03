@@ -18,6 +18,13 @@ from app.schemas.order import OrderCreate
 
 from app.models.order_item import OrderItem
 
+from app.models.order_status_history import OrderStatusHistory
+
+from app.schemas.order_status_history import (
+    OrderStatusHistoryCreate,
+    OrderStatusHistoryResponse,
+)
+
 
 router = APIRouter(
     prefix="/orders",
@@ -191,7 +198,17 @@ def create_order(
 
         db.add_all(db_order_items)
 
-        # Save order and order items
+        # Create initial order status history entry
+        initial_history = OrderStatusHistory(
+            order_id=new_order.id,
+            status="pending",
+            changed_by=None,
+            comment="Order created",
+        )
+
+        db.add(initial_history)
+
+        # Save order, order items and status history
         db.commit()
 
     except SQLAlchemyError:
@@ -211,3 +228,123 @@ def create_order(
     created_order = db.scalar(statement)
 
     return created_order
+
+
+@router.get(
+    "/{order_id}/status-history",
+    response_model=list[OrderStatusHistoryResponse],
+)
+def get_order_status_history(
+    order_id: int,
+    db: Session = Depends(get_db),
+):
+    # Check whether order exists
+    order = db.get(Order, order_id)
+
+    if order is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found",
+        )
+
+    statement = (
+        select(OrderStatusHistory)
+        .where(OrderStatusHistory.order_id == order_id)
+        .order_by(OrderStatusHistory.created_at.asc())
+    )
+
+    history = db.scalars(statement).all()
+
+    return history
+
+
+@router.post(
+    "/{order_id}/status",
+    response_model=OrderStatusHistoryResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def update_order_status(
+    order_id: int,
+    changed_by: int,
+    status_data: OrderStatusHistoryCreate,
+    db: Session = Depends(get_db),
+):
+    # !!! SECURITY TODO !!!
+    # TEMPORARY DEVELOPMENT ONLY.
+    # changed_by is supplied by the client and is NOT authenticated.
+    # REPLACE WITH JWT-based user identification before production.
+
+    # Check whether order exists
+    order = db.get(Order, order_id)
+
+    if order is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found",
+        )
+
+    # Check whether user exists
+    user = db.get(User, changed_by)
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    # Check user permissions
+    if not user.is_active or user.role not in ("staff", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User is not allowed to change order status",
+        )
+
+    # Check whether status is different
+    if order.status == status_data.status:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Order already has this status",
+        )
+
+    # Define allowed status transitions
+    allowed_transitions = {
+        "pending": ["accepted", "cancelled"],
+        "accepted": ["preparing", "cancelled"],
+        "preparing": ["ready", "cancelled"],
+        "ready": ["delivering", "cancelled"],
+        "delivering": ["delivered"],
+        "delivered": [],
+        "cancelled": [],
+    }
+
+    if status_data.status not in allowed_transitions[order.status]:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot change status from '{order.status}' to '{status_data.status}'",
+        )
+
+    # Update order and create history record
+    try:
+        order.status = status_data.status
+
+        history_entry = OrderStatusHistory(
+            order_id=order.id,
+            status=status_data.status,
+            changed_by=changed_by,
+            comment=status_data.comment,
+        )
+
+        db.add(history_entry)
+
+        db.commit()
+        db.refresh(history_entry)
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update order status",
+        )
+
+    return history_entry
