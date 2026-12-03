@@ -3,7 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.routers import addresses, categories, orders, products
+from app.routers import addresses, categories, orders, products, promotions, promotion_usages
 
 app = FastAPI(
     title="Food Delivery API",
@@ -15,6 +15,8 @@ app.include_router(categories.router)
 app.include_router(products.router)
 app.include_router(addresses.router)
 app.include_router(orders.router)
+app.include_router(promotions.router)
+app.include_router(promotion_usages.router)
 
 @app.get("/")
 def root():

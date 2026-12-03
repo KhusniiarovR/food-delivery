@@ -17,6 +17,12 @@ class OrderCreate(BaseModel):
 
     payment_method: Literal["cash", "card"]
 
+    promotion_code: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=50,
+    )
+
     items: list["OrderItemCreate"] = Field(min_length=1)
 
 

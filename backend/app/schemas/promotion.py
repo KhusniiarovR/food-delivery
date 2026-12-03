@@ -30,10 +30,12 @@ class PromotionCreate(BaseModel):
 
     usage_limit: int | None = Field(default=None, gt=0)
 
+    
     @model_validator(mode="after")
     def validate_discount_value(self):
         if (
             self.discount_type == "percentage"
+            and self.discount_value is not None
             and self.discount_value > 100
         ):
             raise ValueError("Percentage discount cannot exceed 100")
@@ -42,18 +44,22 @@ class PromotionCreate(BaseModel):
 
 
 class PromotionUpdate(BaseModel):
-    code: str = Field(default=None, min_length=1, max_length=50)
+    code: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=50,
+    )
     description: str | None = None
 
-    discount_type: DiscountType = None
-    discount_value: Decimal = Field(
+    discount_type: DiscountType | None = None
+    discount_value: Decimal | None = Field(
         default=None,
         gt=0,
         max_digits=10,
         decimal_places=2,
     )
 
-    min_order_amount: Decimal = Field(
+    min_order_amount: Decimal | None = Field(
         default=None,
         ge=0,
         max_digits=10,
@@ -64,7 +70,7 @@ class PromotionUpdate(BaseModel):
     expires_at: datetime | None = None
 
     usage_limit: int | None = Field(default=None, gt=0)
-    is_active: bool = None
+    is_active: bool | None = None
 
     @model_validator(mode="after")
     def validate_discount_value(self):

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session, selectinload
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -24,6 +24,11 @@ from app.schemas.order_status_history import (
     OrderStatusHistoryCreate,
     OrderStatusHistoryResponse,
 )
+
+from datetime import datetime, timezone
+
+from app.models.promotion import Promotion
+from app.models.promotion_usage import PromotionUsage
 
 
 router = APIRouter(
@@ -164,6 +169,87 @@ def create_order(
             }
         )
 
+    # Validate promotion code
+    promotion = None
+    discount_amount = Decimal("0.00")
+
+    if order_data.promotion_code is not None:
+        # Lock promotion row to prevent concurrent usage limit violations
+        statement = (
+            select(Promotion)
+            .where(Promotion.code == order_data.promotion_code)
+            .with_for_update()
+        )
+
+        promotion = db.scalar(statement)
+
+        if promotion is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Promotion code not found",
+            )
+
+        # Check whether promotion is active
+        if not promotion.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Promotion is not active",
+            )
+
+        # Check promotion start and expiration dates
+        now = datetime.now(timezone.utc)
+
+        if promotion.starts_at is not None and now < promotion.starts_at:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Promotion has not started yet",
+            )
+
+        if promotion.expires_at is not None and now >= promotion.expires_at:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Promotion has expired",
+            )
+
+        # Check minimum order amount
+        if total_amount < promotion.min_order_amount:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Order amount is below the promotion minimum",
+            )
+
+        # Check usage limit
+        if promotion.usage_limit is not None:
+            statement = (
+                select(func.count(PromotionUsage.id))
+                .where(PromotionUsage.promotion_id == promotion.id)
+            )
+
+            usage_count = db.scalar(statement)
+
+            if usage_count >= promotion.usage_limit:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Promotion usage limit has been reached",
+                )
+
+        # Calculate discount
+        if promotion.discount_type == "percentage":
+            discount_amount = (
+                total_amount * promotion.discount_value / Decimal("100")
+            )
+        else:
+            discount_amount = promotion.discount_value
+
+        # Round discount to two decimal places
+        discount_amount = discount_amount.quantize(Decimal("0.01"))
+
+        # Discount cannot exceed order amount
+        discount_amount = min(discount_amount, total_amount)
+
+        # Calculate final order amount
+        total_amount -= discount_amount
+
     # Create order
     new_order = Order(
         user_id=user_id,
@@ -208,7 +294,17 @@ def create_order(
 
         db.add(initial_history)
 
-        # Save order, order items and status history
+        # Create promotion usage record
+        if promotion is not None:
+            promotion_usage = PromotionUsage(
+                promotion_id=promotion.id,
+                order_id=new_order.id,
+                discount_amount=discount_amount,
+            )
+
+            db.add(promotion_usage)
+
+        # Save order, order items, status history and promotion usage
         db.commit()
 
     except SQLAlchemyError:
