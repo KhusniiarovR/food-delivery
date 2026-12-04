@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -10,6 +9,10 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.schemas.promotion import PromotionCreate, PromotionResponse, PromotionUpdate
 
+from app.core.dependencies import get_current_user, require_roles
+from app.models.user import User
+
+
 router = APIRouter(
     prefix="/promotions",
     tags=["Promotions"],
@@ -18,13 +21,17 @@ router = APIRouter(
 
 @router.get("/", response_model=list[PromotionResponse])
 def get_promotions(
-    active_only: bool = False,
+    active_only: bool | None = None,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     statement = select(Promotion)
 
-    if active_only:
+    if current_user.role == "customer":
         statement = statement.where(Promotion.is_active.is_(True))
+
+    elif active_only is not None:
+        statement = statement.where(Promotion.is_active == active_only)
 
     statement = statement.order_by(Promotion.id.asc())
 
@@ -39,11 +46,18 @@ def get_promotions(
 )
 def get_promotion(
     promotion_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     promotion = db.get(Promotion, promotion_id)
 
     if promotion is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Promotion not found",
+        )
+
+    if current_user.role == "customer" and not promotion.is_active:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Promotion not found",
@@ -59,6 +73,7 @@ def get_promotion(
 )
 def create_promotion(
     promotion_data: PromotionCreate,
+    current_user: User = Depends(require_roles("staff", "admin")),
     db: Session = Depends(get_db),
 ):
     # Check whether promotion code already exists
@@ -120,6 +135,7 @@ def create_promotion(
 def update_promotion(
     promotion_id: int,
     promotion_data: PromotionUpdate,
+    current_user: User = Depends(require_roles("staff", "admin")),
     db: Session = Depends(get_db),
 ):
     # Check whether promotion exists
