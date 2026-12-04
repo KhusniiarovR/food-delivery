@@ -9,7 +9,7 @@ class ReviewCreate(BaseModel):
 
 
 class ReviewUpdate(BaseModel):
-    rating: int = Field(default=None, ge=1, le=5)
+    rating: int | None = Field(default=None, ge=1, le=5)
     comment: str | None = None
 
 
