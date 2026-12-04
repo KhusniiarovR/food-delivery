@@ -10,8 +10,7 @@ from app.schemas.auth import Token
 from app.schemas.user import UserCreate, UserResponse
 from app.core.security import hash_password, verify_password, create_access_token
 
-from app.core.dependencies import get_current_user, require_roles
-
+from app.core.dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -104,36 +103,3 @@ def get_me(
     current_user: User = Depends(get_current_user),
 ):
     return current_user
-
-
-@router.get("/test/customer")
-def test_customer_access(
-    current_user: User = Depends(require_roles("customer")),
-):
-    return {
-        "message": "Customer access granted",
-        "user_id": current_user.id,
-        "role": current_user.role,
-    }
-
-
-@router.get("/test/staff")
-def test_staff_access(
-    current_user: User = Depends(require_roles("staff")),
-):
-    return {
-        "message": "Staff access granted",
-        "user_id": current_user.id,
-        "role": current_user.role,
-    }
-
-
-@router.get("/test/admin")
-def test_admin_access(
-    current_user: User = Depends(require_roles("admin")),
-):
-    return {
-        "message": "Admin access granted",
-        "user_id": current_user.id,
-        "role": current_user.role,
-    }
