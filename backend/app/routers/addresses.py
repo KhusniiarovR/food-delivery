@@ -13,33 +13,23 @@ from app.schemas.address import (
     AddressResponse,
 )
 
+from app.core.dependencies import require_roles
+
 
 router = APIRouter(
     prefix="/addresses",
     tags=["Addresses"],
 )
 
+
 @router.get("/", response_model=list[AddressResponse])
 def get_addresses(
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
-    user = db.get(User, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
     statement = (
         select(Address)
-        .where(Address.user_id == user_id)
+        .where(Address.user_id == current_user.id)
         .order_by(Address.id)
     )
 
@@ -51,17 +41,12 @@ def get_addresses(
 @router.get("/{address_id}", response_model=AddressResponse)
 def get_address(
     address_id: int,
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
     address = db.get(Address, address_id)
 
-    if address is None or address.user_id != user_id:
+    if address is None or address.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Address not found",
@@ -77,24 +62,11 @@ def get_address(
 )
 def create_address(
     address_data: AddressCreate,
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
-    user = db.get(User, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
     address = Address(
-        user_id=user_id,
+        user_id=current_user.id,
         **address_data.model_dump(),
     )
 
@@ -109,17 +81,12 @@ def create_address(
 def update_address(
     address_id: int,
     address_data: AddressUpdate,
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
     address = db.get(Address, address_id)
 
-    if address is None or address.user_id != user_id:
+    if address is None or address.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Address not found",
@@ -149,17 +116,12 @@ def update_address(
 )
 def delete_address(
     address_id: int,
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
     address = db.get(Address, address_id)
 
-    if address is None or address.user_id != user_id:
+    if address is None or address.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Address not found",
