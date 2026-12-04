@@ -13,6 +13,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.models.user import User
 
+from app.core.dependencies import get_current_user, require_roles
+
 
 router = APIRouter(
     prefix="/reviews",
@@ -22,6 +24,7 @@ router = APIRouter(
 
 @router.get("/", response_model=list[ReviewResponse])
 def get_reviews(
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     statement = (
@@ -37,6 +40,7 @@ def get_reviews(
 @router.get("/{review_id}", response_model=ReviewResponse)
 def get_review(
     review_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     review = db.get(Review, review_id)
@@ -57,31 +61,10 @@ def get_review(
 )
 def create_review(
     review_data: ReviewCreate,
-    user_id: int,
     order_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
-    # Check whether user exists
-    user = db.get(User, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
-    # Check user permissions
-    if not user.is_active or user.role != "customer":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User is not allowed to create reviews",
-        )
-
     # Check whether order exists
     order = db.get(Order, order_id)
 
@@ -92,10 +75,10 @@ def create_review(
         )
 
     # Check order ownership
-    if order.user_id != user_id:
+    if order.user_id != current_user.id:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Order does not belong to this user",
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found",
         )
 
     # Check whether order is delivered
@@ -146,31 +129,15 @@ def create_review(
 def update_review(
     review_id: int,
     review_data: ReviewUpdate,
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # SECURITY TODO: user_id is client-supplied; replace with JWT.
-
-    user = db.get(User, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
-    if not user.is_active or user.role != "customer":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User is not allowed to update reviews",
-        )
-
     review = db.scalar(
         select(Review)
         .join(Order, Review.order_id == Order.id)
         .where(
             Review.id == review_id,
-            Order.user_id == user_id,
+            Order.user_id == current_user.id,
         )
     )
 
@@ -213,31 +180,15 @@ def update_review(
 @router.delete("/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_review(
     review_id: int,
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # SECURITY TODO: user_id is client-supplied; replace with JWT.
-
-    user = db.get(User, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
-    if not user.is_active or user.role != "customer":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User is not allowed to delete reviews",
-        )
-
     review = db.scalar(
         select(Review)
         .join(Order, Review.order_id == Order.id)
         .where(
             Review.id == review_id,
-            Order.user_id == user_id,
+            Order.user_id == current_user.id,
         )
     )
 
