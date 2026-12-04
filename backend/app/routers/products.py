@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -11,6 +11,9 @@ from app.schemas.product import (
     ProductResponse,
     ProductUpdate,
 )
+
+from app.models.order_item import OrderItem
+
 
 router = APIRouter(
     prefix="/products",
@@ -164,5 +167,36 @@ def delete_product(
             detail="Product not found",
         )
 
-    db.delete(product)
-    db.commit()
+    # Check whether product was used in any order
+    order_item_id = db.scalar(
+        select(OrderItem.id)
+        .where(OrderItem.product_id == product_id)
+        .limit(1)
+    )
+
+    try:
+        if order_item_id is not None:
+            # Product has order history: soft delete
+            if not product.is_available:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Product is already unavailable",
+                )
+
+            product.is_available = False
+
+        else:
+            # Product has no order history: physical delete
+            db.delete(product)
+
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to delete product",
+        )
+
+    return None
