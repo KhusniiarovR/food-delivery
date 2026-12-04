@@ -14,16 +14,21 @@ from app.schemas.product import (
 
 from app.models.order_item import OrderItem
 
+from app.core.dependencies import get_current_user, require_roles
+from app.models.user import User
+
 
 router = APIRouter(
     prefix="/products",
     tags=["Products"],
 )
 
+
 @router.get("/", response_model=list[ProductResponse])
 def get_products(
     category_id: int | None = None,
     is_available: bool | None = None,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     query = select(Product)
@@ -31,7 +36,10 @@ def get_products(
     if category_id is not None:
         query = query.where(Product.category_id == category_id)
 
-    if is_available is not None:
+    if current_user.role == "customer":
+        query = query.where(Product.is_available == True)
+
+    elif is_available is not None:
         query = query.where(Product.is_available == is_available)
 
     query = query.order_by(Product.id)
@@ -44,13 +52,20 @@ def get_products(
 @router.get("/{product_id}", response_model=ProductResponse)
 def get_product(
     product_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     product = db.get(Product, product_id)
 
     if product is None:
         raise HTTPException(
-            status_code=404,
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found",
+        )
+
+    if current_user.role == "customer" and not product.is_available:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
             detail="Product not found",
         )
 
@@ -64,6 +79,7 @@ def get_product(
 )
 def create_product(
     product_data: ProductCreate,
+    current_user: User = Depends(require_roles("staff", "admin")),
     db: Session = Depends(get_db),
 ):
     category = db.get(Category, product_data.category_id)
@@ -103,6 +119,7 @@ def create_product(
 def update_product(
     product_id: int,
     product_data: ProductUpdate,
+    current_user: User = Depends(require_roles("staff", "admin")),
     db: Session = Depends(get_db),
 ):
     product = db.get(Product, product_id)
@@ -157,6 +174,7 @@ def update_product(
 )
 def delete_product(
     product_id: int,
+    current_user: User = Depends(require_roles("staff", "admin")),
     db: Session = Depends(get_db),
 ):
     product = db.get(Product, product_id)
