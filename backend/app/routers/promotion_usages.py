@@ -9,25 +9,35 @@ from app.models.promotion import Promotion
 
 from app.schemas.promotion_usage import PromotionUsageResponse
 
+from app.core.dependencies import get_current_user
+from app.models.user import User
+from app.models.order import Order
+
 
 router = APIRouter(
     prefix="/promotion-usages",
     tags=["Promotion Usages"],
 )
 
+
 @router.get(
     "/",
     response_model=list[PromotionUsageResponse],
 )
-
-
 def get_promotion_usages(
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    statement = (
-        select(PromotionUsage)
-        .order_by(PromotionUsage.id.asc())
-    )
+    statement = select(PromotionUsage)
+
+    if current_user.role == "customer":
+        statement = (
+            statement
+            .join(Order)
+            .where(Order.user_id == current_user.id)
+        )
+
+    statement = statement.order_by(PromotionUsage.id.asc())
 
     usages = db.scalars(statement).all()
 
@@ -40,9 +50,19 @@ def get_promotion_usages(
 )
 def get_promotion_usage(
     usage_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    usage = db.get(PromotionUsage, usage_id)
+    statement = (
+        select(PromotionUsage)
+        .join(Order)
+        .where(PromotionUsage.id == usage_id)
+    )
+
+    if current_user.role == "customer":
+        statement = statement.where(Order.user_id == current_user.id)
+
+    usage = db.scalar(statement)
 
     if usage is None:
         raise HTTPException(
@@ -52,13 +72,13 @@ def get_promotion_usage(
 
     return usage
 
-
 @router.get(
     "/promotion/{promotion_id}",
     response_model=list[PromotionUsageResponse],
 )
 def get_promotion_usages_by_promotion(
     promotion_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     promotion = db.get(Promotion, promotion_id)
@@ -72,8 +92,16 @@ def get_promotion_usages_by_promotion(
     statement = (
         select(PromotionUsage)
         .where(PromotionUsage.promotion_id == promotion_id)
-        .order_by(PromotionUsage.id.asc())
     )
+
+    if current_user.role == "customer":
+        statement = (
+            statement
+            .join(Order)
+            .where(Order.user_id == current_user.id)
+        )
+
+    statement = statement.order_by(PromotionUsage.id.asc())
 
     usages = db.scalars(statement).all()
 
