@@ -307,10 +307,17 @@ def create_order(
 )
 def get_order_status_history(
     order_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     # Check whether order exists
-    order = db.get(Order, order_id)
+    statement = select(Order).where(Order.id == order_id)
+
+    # Customers can only access their own orders
+    if current_user.role == "customer":
+        statement = statement.where(Order.user_id == current_user.id)
+
+    order = db.scalar(statement)
 
     if order is None:
         raise HTTPException(
@@ -318,6 +325,7 @@ def get_order_status_history(
             detail="Order not found",
         )
 
+    # Fetch order status history
     statement = (
         select(OrderStatusHistory)
         .where(OrderStatusHistory.order_id == order_id)
@@ -336,15 +344,10 @@ def get_order_status_history(
 )
 def update_order_status(
     order_id: int,
-    changed_by: int,
     status_data: OrderStatusHistoryCreate,
+    current_user: User = Depends(require_roles("staff", "admin")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # changed_by is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
     # Check whether order exists
     order = db.get(Order, order_id)
 
@@ -352,22 +355,6 @@ def update_order_status(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Order not found",
-        )
-
-    # Check whether user exists
-    user = db.get(User, changed_by)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
-    # Check user permissions
-    if not user.is_active or user.role not in ("staff", "admin"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User is not allowed to change order status",
         )
 
     # Check whether status is different
@@ -401,7 +388,7 @@ def update_order_status(
         history_entry = OrderStatusHistory(
             order_id=order.id,
             status=status_data.status,
-            changed_by=changed_by,
+            changed_by=current_user.id,
             comment=status_data.comment,
         )
 
