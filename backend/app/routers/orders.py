@@ -20,6 +20,8 @@ from app.models.order_item import OrderItem
 
 from app.models.order_status_history import OrderStatusHistory
 
+from app.core.dependencies import require_roles
+
 from app.schemas.order_status_history import (
     OrderStatusHistoryCreate,
     OrderStatusHistoryResponse,
@@ -30,36 +32,28 @@ from datetime import datetime, timezone
 from app.models.promotion import Promotion
 from app.models.promotion_usage import PromotionUsage
 
+from app.core.dependencies import get_current_user
+
 
 router = APIRouter(
     prefix="/orders",
     tags=["Orders"],
 )
 
+
 @router.get("/", response_model=list[OrderResponse])
 def get_orders(
-    user_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
-    user = db.get(User, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
     statement = (
         select(Order)
         .options(selectinload(Order.items))
-        .where(Order.user_id == user_id)
         .order_by(Order.created_at.desc())
     )
+
+    if current_user.role == "customer":
+        statement = statement.where(Order.user_id == current_user.id)
 
     orders = db.scalars(statement).all()
 
@@ -69,22 +63,17 @@ def get_orders(
 @router.get("/{order_id}", response_model=OrderResponse)
 def get_order(
     order_id: int,
-    user_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
     statement = (
         select(Order)
         .options(selectinload(Order.items))
-        .where(
-            Order.id == order_id,
-            Order.user_id == user_id,
-        )
+        .where(Order.id == order_id)
     )
+
+    if current_user.role == "customer":
+        statement = statement.where(Order.user_id == current_user.id)
 
     order = db.scalar(statement)
 
@@ -100,23 +89,9 @@ def get_order(
 @router.post("/", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
 def create_order(
     order_data: OrderCreate,
-    user_id: int,
+    current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # !!! SECURITY TODO !!!
-    # TEMPORARY DEVELOPMENT ONLY.
-    # user_id is supplied by the client and is NOT authenticated.
-    # REPLACE WITH JWT-based user identification before production.
-
-    # Check whether user exists
-    user = db.get(User, user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
     # Check for duplicate products
     product_ids = [item.product_id for item in order_data.items]
 
@@ -252,7 +227,7 @@ def create_order(
 
     # Create order
     new_order = Order(
-        user_id=user_id,
+        user_id=current_user.id,
         total_amount=total_amount,
         delivery_city=order_data.delivery_city,
         delivery_street=order_data.delivery_street,
