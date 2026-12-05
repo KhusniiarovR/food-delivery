@@ -7,6 +7,8 @@ from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models.user import User
 
+from sqlalchemy.exc import SQLAlchemyError
+
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -33,7 +35,16 @@ def get_current_user(
     except (InvalidTokenError, ValueError, TypeError):
         raise credentials_exception
 
-    user = db.get(User, user_id)
+    try:
+        user = db.get(User, user_id)
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve user",
+        )
 
     if user is None:
         raise credentials_exception

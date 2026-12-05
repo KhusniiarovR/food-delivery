@@ -102,8 +102,15 @@ def create_order(
         )
 
     # Fetch all requested products
-    statement = select(Product).where(Product.id.in_(product_ids))
-    products = db.scalars(statement).all()
+    try:
+        statement = select(Product).where(Product.id.in_(product_ids))
+        products = db.scalars(statement).all()
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve products",
+        )
 
     products_by_id = {product.id: product for product in products}
 
@@ -150,13 +157,20 @@ def create_order(
 
     if order_data.promotion_code is not None:
         # Lock promotion row to prevent concurrent usage limit violations
-        statement = (
-            select(Promotion)
-            .where(Promotion.code == order_data.promotion_code)
-            .with_for_update()
-        )
+        try:
+            statement = (
+                select(Promotion)
+                .where(Promotion.code == order_data.promotion_code)
+                .with_for_update()
+            )
+            promotion = db.scalar(statement)
 
-        promotion = db.scalar(statement)
+        except SQLAlchemyError:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to retrieve promotion",
+            )
 
         if promotion is None:
             raise HTTPException(
@@ -195,12 +209,19 @@ def create_order(
 
         # Check usage limit
         if promotion.usage_limit is not None:
-            statement = (
-                select(func.count(PromotionUsage.id))
-                .where(PromotionUsage.promotion_id == promotion.id)
-            )
+            try:
+                statement = (
+                    select(func.count(PromotionUsage.id))
+                    .where(PromotionUsage.promotion_id == promotion.id)
+                )
+                usage_count = db.scalar(statement)
 
-            usage_count = db.scalar(statement)
+            except SQLAlchemyError:
+                db.rollback()
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail="Failed to retrieve promotion usage count",
+                )
 
             if usage_count >= promotion.usage_limit:
                 raise HTTPException(
@@ -290,16 +311,22 @@ def create_order(
         )
 
     # Load order with its items
-    statement = (
-        select(Order)
-        .options(selectinload(Order.items))
-        .where(Order.id == new_order.id)
-    )
+    try:
+        statement = (
+            select(Order)
+            .options(selectinload(Order.items))
+            .where(Order.id == new_order.id)
+        )
 
-    created_order = db.scalar(statement)
+        created_order = db.scalar(statement)
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve created order",
+        )
 
     return created_order
-
 
 @router.get(
     "/{order_id}/status-history",
@@ -349,7 +376,14 @@ def update_order_status(
     db: Session = Depends(get_db),
 ):
     # Check whether order exists
-    order = db.get(Order, order_id)
+    try:
+        order = db.get(Order, order_id)
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve order",
+        )
 
     if order is None:
         raise HTTPException(

@@ -3,6 +3,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from pathlib import Path
 
+from typing import Literal
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
@@ -16,7 +18,7 @@ class Settings(BaseSettings):
     db_password: str
 
     jwt_secret_key: str = Field(min_length=32)
-    jwt_algorithm: str = "HS256"
+    jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = Field(default=30, gt=0)
 
     model_config = SettingsConfigDict(

@@ -59,7 +59,7 @@ class PromotionUsage(Base):
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP"),
     )
-    
+
     promotion: Mapped["Promotion"] = relationship(
         back_populates="usages",
     )

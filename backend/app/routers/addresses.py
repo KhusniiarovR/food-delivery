@@ -15,6 +15,7 @@ from app.schemas.address import (
 
 from app.core.dependencies import require_roles
 
+from sqlalchemy.exc import SQLAlchemyError
 
 router = APIRouter(
     prefix="/addresses",
@@ -71,8 +72,16 @@ def create_address(
     )
 
     db.add(address)
-    db.commit()
-    db.refresh(address)
+
+    try:
+        db.commit()
+        db.refresh(address)
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to create address",
+        )
 
     return address
 
@@ -104,8 +113,15 @@ def update_address(
     for field, value in update_data.items():
         setattr(address, field, value)
 
-    db.commit()
-    db.refresh(address)
+    try:
+        db.commit()
+        db.refresh(address)
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update address",
+        )
 
     return address
 
@@ -128,6 +144,14 @@ def delete_address(
         )
 
     db.delete(address)
-    db.commit()
+
+    try:
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to delete address",
+        )
 
     return None

@@ -96,6 +96,8 @@ def create_product(
 
     try:
         db.commit()
+        db.refresh(product)
+
     except IntegrityError as error:
         db.rollback()
 
@@ -105,9 +107,18 @@ def create_product(
                 detail="Product with this name already exists in this category",
             )
 
-        raise
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database operation failed",
+        )
 
-    db.refresh(product)
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database operation failed",
+        )
 
     return product
 
@@ -153,6 +164,8 @@ def update_product(
 
     try:
         db.commit()
+        db.refresh(product)
+
     except IntegrityError as error:
         db.rollback()
 
@@ -162,9 +175,19 @@ def update_product(
                 detail="Product with this name already exists in this category",
             )
 
-        raise
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database operation failed",
+        )
 
-    db.refresh(product)
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database operation failed",
+        )
+
     return product
 
 
@@ -185,14 +208,13 @@ def delete_product(
             detail="Product not found",
         )
 
-    # Check whether product was used in any order
-    order_item_id = db.scalar(
-        select(OrderItem.id)
-        .where(OrderItem.product_id == product_id)
-        .limit(1)
-    )
-
     try:
+        order_item_id = db.scalar(
+            select(OrderItem.id)
+            .where(OrderItem.product_id == product_id)
+            .limit(1)
+        )
+
         if order_item_id is not None:
             # Product has order history: soft delete
             if not product.is_available:
@@ -216,5 +238,3 @@ def delete_product(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to delete product",
         )
-
-    return None

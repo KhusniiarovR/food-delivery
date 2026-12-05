@@ -35,7 +35,15 @@ def get_promotions(
 
     statement = statement.order_by(Promotion.id.asc())
 
-    promotions = db.scalars(statement).all()
+    try:
+        promotions = db.scalars(statement).all()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotions",
+        )
 
     return promotions
 
@@ -49,7 +57,15 @@ def get_promotion(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    promotion = db.get(Promotion, promotion_id)
+    try:
+        promotion = db.get(Promotion, promotion_id)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotion",
+        )
 
     if promotion is None:
         raise HTTPException(
@@ -77,11 +93,19 @@ def create_promotion(
     db: Session = Depends(get_db),
 ):
     # Check whether promotion code already exists
-    statement = select(Promotion).where(
-        Promotion.code == promotion_data.code
-    )
+    try:
+        statement = select(Promotion).where(
+            Promotion.code == promotion_data.code
+        )
 
-    existing_promotion = db.scalar(statement)
+        existing_promotion = db.scalar(statement)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotion",
+        )
 
     if existing_promotion is not None:
         raise HTTPException(
@@ -109,12 +133,24 @@ def create_promotion(
         db.commit()
         db.refresh(new_promotion)
 
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
 
+        constraint_name = getattr(
+            getattr(exc.orig, "diag", None),
+            "constraint_name",
+            None,
+        )
+
+        if constraint_name == "promotions_code_key":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Promotion code already exists",
+            )
+
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Promotion code already exists",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database integrity error",
         )
 
     except SQLAlchemyError:
@@ -139,7 +175,15 @@ def update_promotion(
     db: Session = Depends(get_db),
 ):
     # Check whether promotion exists
-    promotion = db.get(Promotion, promotion_id)
+    try:
+        promotion = db.get(Promotion, promotion_id)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotion",
+        )
 
     if promotion is None:
         raise HTTPException(
@@ -215,11 +259,19 @@ def update_promotion(
         "code" in update_data
         and update_data["code"] != promotion.code
     ):
-        statement = select(Promotion).where(
-            Promotion.code == update_data["code"]
-        )
+        try:
+            statement = select(Promotion).where(
+                Promotion.code == update_data["code"]
+            )
 
-        existing_promotion = db.scalar(statement)
+            existing_promotion = db.scalar(statement)
+
+        except SQLAlchemyError:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to retrieve promotion",
+            )
 
         if existing_promotion is not None:
             raise HTTPException(
@@ -235,12 +287,24 @@ def update_promotion(
         db.commit()
         db.refresh(promotion)
 
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
 
+        constraint_name = getattr(
+            getattr(exc.orig, "diag", None),
+            "constraint_name",
+            None,
+        )
+
+        if constraint_name == "promotions_code_key":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Promotion code already exists",
+            )
+
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Promotion code already exists",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database integrity error",
         )
 
     except SQLAlchemyError:

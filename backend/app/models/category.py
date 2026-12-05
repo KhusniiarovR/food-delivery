@@ -42,7 +42,7 @@ class Category(Base):
         nullable=False,
         server_default=text("true"),
     )
-    
+
     products: Mapped[list["Product"]] = relationship(
         back_populates="category",
     )

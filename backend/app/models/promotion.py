@@ -32,6 +32,18 @@ class Promotion(Base):
             "(discount_type = 'fixed' OR discount_value <= 100)",
             name="promotions_check",
         ),
+        CheckConstraint(
+            "min_order_amount >= 0",
+            name="promotions_min_order_amount_check",
+        ),
+        CheckConstraint(
+            "usage_limit IS NULL OR usage_limit > 0",
+            name="promotions_usage_limit_check",
+        ),
+        CheckConstraint(
+            "starts_at IS NULL OR expires_at IS NULL OR expires_at > starts_at",
+            name="promotions_dates_check",
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -79,7 +91,7 @@ class Promotion(Base):
         nullable=False,
         server_default=text("true"),
     )
-    
+
     usages: Mapped[list["PromotionUsage"]] = relationship(
         back_populates="promotion",
     )

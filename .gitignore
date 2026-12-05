@@ -18,3 +18,8 @@ venv/
 # Database
 *.dump
 *.backup
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/

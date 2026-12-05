@@ -30,7 +30,7 @@ class PromotionCreate(BaseModel):
 
     usage_limit: int | None = Field(default=None, gt=0)
 
-    
+
     @model_validator(mode="after")
     def validate_discount_value(self):
         if (

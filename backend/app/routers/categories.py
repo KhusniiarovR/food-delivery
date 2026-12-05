@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from sqlalchemy import select
 
@@ -83,6 +83,12 @@ def create_category(
             status_code=409,
             detail="Category with this name already exists",
         )
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Database operation failed",
+        )
 
     return category
 
@@ -123,6 +129,12 @@ def update_category(
             status_code=409,
             detail="Category with this name already exists",
         )
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Database operation failed",
+        )
 
     return category
 
@@ -147,4 +159,20 @@ def delete_category(
         )
 
     db.delete(category)
-    db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete category with existing products",
+        )
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Database operation failed",
+        )
+
+    return None

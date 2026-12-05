@@ -65,8 +65,14 @@ def create_review(
     current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    # Check whether order exists
-    order = db.get(Order, order_id)
+    try:
+        order = db.get(Order, order_id)
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve order",
+        )
 
     if order is None:
         raise HTTPException(
@@ -103,14 +109,20 @@ def create_review(
     except IntegrityError as exc:
         db.rollback()
 
-        if getattr(exc.orig, "sqlstate", None) == "23505":
+        constraint_name = getattr(
+            getattr(exc.orig, "diag", None),
+            "constraint_name",
+            None,
+        )
+
+        if constraint_name == "reviews_order_id_key":
             raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
+                status_code=409,
                 detail="Review for this order already exists",
             )
 
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=500,
             detail="Database integrity error",
         )
 
@@ -132,14 +144,21 @@ def update_review(
     current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    review = db.scalar(
-        select(Review)
-        .join(Order, Review.order_id == Order.id)
-        .where(
-            Review.id == review_id,
-            Order.user_id == current_user.id,
+    try:
+        review = db.scalar(
+            select(Review)
+            .join(Order, Review.order_id == Order.id)
+            .where(
+                Review.id == review_id,
+                Order.user_id == current_user.id,
+            )
         )
-    )
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve review",
+        )
 
     if review is None:
         raise HTTPException(
@@ -183,14 +202,21 @@ def delete_review(
     current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
-    review = db.scalar(
-        select(Review)
-        .join(Order, Review.order_id == Order.id)
-        .where(
-            Review.id == review_id,
-            Order.user_id == current_user.id,
+    try:
+        review = db.scalar(
+            select(Review)
+            .join(Order, Review.order_id == Order.id)
+            .where(
+                Review.id == review_id,
+                Order.user_id == current_user.id,
+            )
         )
-    )
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve review",
+        )
 
     if review is None:
         raise HTTPException(

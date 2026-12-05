@@ -13,6 +13,8 @@ from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.models.order import Order
 
+from sqlalchemy.exc import SQLAlchemyError
+
 
 router = APIRouter(
     prefix="/promotion-usages",
@@ -39,7 +41,16 @@ def get_promotion_usages(
 
     statement = statement.order_by(PromotionUsage.id.asc())
 
-    usages = db.scalars(statement).all()
+    try:
+        usages = db.scalars(statement).all()
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotion usages",
+        )
 
     return usages
 
@@ -62,7 +73,16 @@ def get_promotion_usage(
     if current_user.role == "customer":
         statement = statement.where(Order.user_id == current_user.id)
 
-    usage = db.scalar(statement)
+    try:
+        usage = db.scalar(statement)
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotion usage",
+        )
 
     if usage is None:
         raise HTTPException(
@@ -81,7 +101,16 @@ def get_promotion_usages_by_promotion(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    promotion = db.get(Promotion, promotion_id)
+    try:
+        promotion = db.get(Promotion, promotion_id)
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotion",
+        )
 
     if promotion is None:
         raise HTTPException(
@@ -103,6 +132,15 @@ def get_promotion_usages_by_promotion(
 
     statement = statement.order_by(PromotionUsage.id.asc())
 
-    usages = db.scalars(statement).all()
+    try:
+        usages = db.scalars(statement).all()
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve promotion usages",
+        )
 
     return usages

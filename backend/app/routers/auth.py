@@ -24,9 +24,18 @@ def register(
     user_data: UserCreate,
     db: Session = Depends(get_db),
 ):
-    existing_user = db.scalar(
-        select(User).where(User.email == user_data.email)
-    )
+    try:
+        existing_user = db.scalar(
+            select(User).where(User.email == user_data.email)
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve user",
+        )
 
     if existing_user is not None:
         raise HTTPException(
@@ -49,12 +58,24 @@ def register(
         db.commit()
         db.refresh(user)
 
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
 
+        constraint_name = getattr(
+            getattr(exc.orig, "diag", None),
+            "constraint_name",
+            None,
+        )
+
+        if constraint_name == "users_email_key":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email is already registered",
+            )
+
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Email is already registered",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database integrity error",
         )
 
     except SQLAlchemyError:
@@ -73,9 +94,18 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ):
-    user = db.scalar(
-        select(User).where(User.email == form_data.username)
-    )
+    try:
+        user = db.scalar(
+            select(User).where(User.email == form_data.username)
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to retrieve user",
+        )
 
     if user is None or not verify_password(
         form_data.password,
