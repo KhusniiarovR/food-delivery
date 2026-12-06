@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Food House | Checkout</title>
+
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/checkout.css">
+
+    <script src="../shared/js/utils.js" defer></script>
+    <script src="../shared/js/menu-data.js" defer></script>
+    <script src="js/checkout.js" defer></script>
+</head>
+<body>
+
+    <!-- Header -->
+
+    <header class="checkout-header">
+        <a href="index.html" class="checkout-header__logo">
+            Food House
+        </a>
+
+        <a href="index.html" class="checkout-header__back">
+            ← Back to Menu
+        </a>
+    </header>
+
+
+    <!-- Main Content -->
+
+    <main class="checkout-container">
+
+        <div class="checkout-heading">
+            <h1>Checkout</h1>
+            <p>Complete your order in a few simple steps.</p>
+        </div>
+
+
+        <div class="checkout-layout">
+
+            <!-- Delivery Information -->
+
+            <section class="checkout-section">
+
+                <h2>Delivery Information</h2>
+
+                <form id="checkout-form">
+
+                    <div class="form-group">
+                        <label for="delivery-city">City</label>
+                        <input
+                            type="text"
+                            id="delivery-city"
+                            name="city"
+                            class="input"
+                            placeholder="Enter your city"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="delivery-street">Street</label>
+                        <input
+                            type="text"
+                            id="delivery-street"
+                            name="street"
+                            class="input"
+                            placeholder="Enter your street"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="delivery-building">Building</label>
+                            <input
+                                type="text"
+                                id="delivery-building"
+                                name="building"
+                                class="input"
+                                placeholder="House number"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="delivery-apartment">Apartment</label>
+                            <input
+                                type="text"
+                                id="delivery-apartment"
+                                name="apartment"
+                                class="input"
+                                placeholder="Optional"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="delivery-instructions">
+                            Delivery Instructions
+                        </label>
+
+                        <textarea
+                            id="delivery-instructions"
+                            name="instructions"
+                            class="input"
+                            rows="3"
+                            placeholder="Additional information for the courier..."
+                        ></textarea>
+                    </div>
+
+
+                    <!-- Payment Method -->
+
+                    <h2 class="checkout-subtitle">Payment Method</h2>
+
+                    <div class="payment-options">
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="cash"
+                                checked
+                            >
+
+                            <span>Cash</span>
+                        </label>
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="card"
+                            >
+
+                            <span>Card</span>
+                        </label>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- Order Summary -->
+
+            <aside class="checkout-summary">
+
+                <h2>Your Order</h2>
+
+                <div
+                    class="checkout-summary__items"
+                    id="checkout-items"
+                >
+                    <!-- Products will be rendered here -->
+                </div>
+
+                <div class="checkout-summary__total">
+                    <span>Total</span>
+                    <strong id="checkout-total">0 сом</strong>
+                </div>
+
+                <button
+                    type="submit"
+                    form="checkout-form"
+                    class="button button--primary checkout-submit"
+                    id="place-order-button"
+                >
+                    Place Order
+                </button>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
+

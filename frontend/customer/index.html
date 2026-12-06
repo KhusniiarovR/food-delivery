@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Food House | Order Food</title>
+
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="../shared/js/utils.js" defer></script>
+    <script src="../shared/js/menu-data.js" defer></script>
+    <script src="../shared/js/api.js" defer></script>
+    <script src="../shared/js/auth.js" defer></script>
+
+    <script src="js/menu.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header__logo">
+            <a href="index.html">Food House</a>
+        </div>
+
+        <div class="header__search">
+            <input
+                type="search"
+                id="search-input"
+                placeholder="Search for food..."
+            >
+        </div>
+
+        <div class="header__user">
+            <a href="#" id="profile-link">My Account</a>
+        </div>
+    </header>
+
+
+    <!-- Main Layout -->
+    <div class="layout">
+
+        <!-- Category Sidebar -->
+        <aside class="sidebar">
+            <h2 class="sidebar__title">Categories</h2>
+
+            <nav class="sidebar__categories" id="category-list">
+                <!-- Categories will be rendered here -->
+            </nav>
+        </aside>
+
+
+        <!-- Products Section -->
+        <main class="main-content">
+
+            <section class="products-section">
+
+                <div class="products-section__header">
+                    <h1 id="category-title">All Items</h1>
+
+                    <p id="products-count">
+                        Explore our menu
+                    </p>
+                </div>
+
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be rendered here -->
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- Cart Bar -->
+    <section class="cart-bar" id="cart-bar">
+
+        <div class="cart-bar__info">
+            <span id="cart-items-count">0 items</span>
+            <strong id="cart-total">0 сом</strong>
+        </div>
+
+        <button
+            type="button"
+            class="cart-bar__button"
+            id="open-cart-button"
+        >
+            View Cart
+        </button>
+
+    </section>
+
+    
+    <div class="cart-overlay hidden" id="cart-overlay"></div>
+
+    <section class="cart-drawer" id="cart-drawer">
+        <div class="cart-drawer__header">
+            <h2>Your Cart</h2>
+
+            <button
+                type="button"
+                class="cart-drawer__close"
+                id="close-cart-button"
+                aria-label="Close cart"
+            >
+                &times;
+            </button>
+        </div>
+
+        <div class="cart-drawer__items" id="cart-drawer-items">
+            <!-- Cart items will be rendered here -->
+        </div>
+
+        <div class="cart-drawer__footer">
+            <div class="cart-drawer__total">
+                <span>Total</span>
+                <strong id="cart-drawer-total">0 сом</strong>
+            </div>
+
+            <button
+                type="button"
+                class="button button--primary cart-drawer__checkout"
+                id="checkout-button"
+            >
+                Proceed to Checkout
+            </button>
+        </div>
+    </section>
+
+</body>
+</html>
+

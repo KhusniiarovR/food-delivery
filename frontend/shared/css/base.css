@@ -1,0 +1,94 @@
+
+/* ==============================
+   CSS Variables
+============================== */
+
+:root {
+    /* Colors */
+    --color-background: #F8F7F4;
+    --color-surface: #FFFFFF;
+
+    --color-text: #292929;
+    --color-text-secondary: #777777;
+
+    --color-primary: #E97845;
+    --color-primary-hover: #D96332;
+
+    --color-border: #EAE7E1;
+
+    /* Typography */
+    --font-family: Arial, Helvetica, sans-serif;
+
+    /* Layout */
+    --header-height: 76px;
+    --sidebar-width: 240px;
+
+    /* Border radius */
+    --radius-small: 8px;
+    --radius-medium: 12px;
+    --radius-large: 18px;
+
+    /* Shadows */
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+
+/* ==============================
+   Reset
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* ==============================
+   Base Elements
+============================== */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+
+    font-family: var(--font-family);
+    font-size: 16px;
+    color: var(--color-text);
+
+    background-color: var(--color-background);
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+
+/* ==============================
+   Utility
+============================== */
+
+.hidden {
+    display: none !important;
+}
+
