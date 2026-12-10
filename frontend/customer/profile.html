@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Food House | My Account</title>
+
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="profile-header">
+        <a href="index.html" class="profile-header__logo">
+            Food House
+        </a>
+
+        <a href="index.html" class="profile-header__menu">
+            Back to Menu
+        </a>
+    </header>
+
+
+    <!-- Profile Layout -->
+    <main class="profile-layout">
+
+        <!-- Sidebar -->
+        <aside class="profile-sidebar card">
+
+            <div class="profile-sidebar__user">
+                <div class="profile-avatar">
+                    👤
+                </div>
+
+                <h2>My Account</h2>
+                <p>Manage your account</p>
+            </div>
+
+            <nav class="profile-nav">
+
+                <a href="#personal-info" class="profile-nav__link active">
+                    Personal Information
+                </a>
+
+                <a href="#addresses" class="profile-nav__link">
+                    Delivery Addresses
+                </a>
+
+                <a href="#orders" class="profile-nav__link">
+                    Order History
+                </a>
+
+            </nav>
+
+            <button
+                type="button"
+                class="button button--secondary profile-logout"
+                id="logout-button"
+            >
+                Sign Out
+            </button>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <div class="profile-content">
+
+            <!-- Personal Information -->
+            <section class="profile-section card" id="personal-info">
+
+                <div class="profile-section__header">
+                    <div>
+                        <h1>Personal Information</h1>
+                        <p>Manage your personal details.</p>
+                    </div>
+                </div>
+
+                <form id="profile-form" class="profile-form">
+
+                    <div class="profile-form__row">
+
+                        <div class="profile-field">
+                            <label for="profile-first-name">
+                                First Name
+                            </label>
+
+                            <input
+                                type="text"
+                                class="input"
+                                id="profile-first-name"
+                                name="first_name"
+                                maxlength="50"
+                                required
+                            >
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="profile-last-name">
+                                Last Name
+                            </label>
+
+                            <input
+                                type="text"
+                                class="input"
+                                id="profile-last-name"
+                                name="last_name"
+                                maxlength="50"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="profile-field">
+                        <label for="profile-email">Email Address</label>
+
+                        <input
+                            type="email"
+                            class="input"
+                            id="profile-email"
+                            name="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="profile-field">
+                        <label for="profile-phone">Phone Number</label>
+
+                        <input
+                            type="tel"
+                            class="input"
+                            id="profile-phone"
+                            name="phone"
+                            maxlength="20"
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="button button--primary"
+                    >
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </section>
+
+
+		<!-- Delivery Addresses -->
+		<section class="profile-section card" id="addresses">
+
+		    <div class="profile-section__header">
+			<div>
+			    <h2>Delivery Addresses</h2>
+			    <p>Manage your saved delivery addresses.</p>
+			</div>
+
+			<button
+			    type="button"
+			    class="button button--primary"
+			    id="add-address-button"
+			>
+			    Add Address
+			</button>
+		    </div>
+
+		    <div id="address-form-container" hidden>
+
+			<form id="address-form" class="profile-form">
+
+			    <div class="profile-field">
+				<label for="address-city">City</label>
+				<input
+				    type="text"
+				    id="address-city"
+				    class="input"
+				    maxlength="100"
+				    required
+				>
+			    </div>
+
+			    <div class="profile-field">
+				<label for="address-street">Street</label>
+				<input
+				    type="text"
+				    id="address-street"
+				    class="input"
+				    maxlength="150"
+				    required
+				>
+			    </div>
+
+			    <div class="profile-form__row">
+
+				<div class="profile-field">
+				    <label for="address-building">Building</label>
+				    <input
+					type="text"
+					id="address-building"
+					class="input"
+					maxlength="30"
+					required
+				    >
+				</div>
+
+				<div class="profile-field">
+				    <label for="address-apartment">Apartment</label>
+				    <input
+					type="text"
+					id="address-apartment"
+					class="input"
+					maxlength="30"
+				    >
+				</div>
+
+			    </div>
+
+			    <div class="profile-field">
+				<label for="address-instructions">
+				    Delivery Instructions
+				</label>
+
+				<textarea
+				    id="address-instructions"
+				    class="input"
+				    rows="3"
+				    maxlength="500"
+				></textarea>
+			    </div>
+
+			    <label class="address-default-option">
+				<input type="checkbox" id="address-default">
+				Set as default address
+			    </label>
+
+			    <div class="profile-address-form__actions">
+
+				<button
+				    type="submit"
+				    class="button button--primary"
+				>
+				    Save Address
+				</button>
+
+				<button
+				    type="button"
+				    class="button button--secondary"
+				    id="cancel-address-button"
+				>
+				    Cancel
+				</button>
+
+			    </div>
+
+			</form>
+
+		    </div>
+
+		    <div id="profile-addresses">
+			<!-- Addresses will be rendered here -->
+		    </div>
+
+		</section>
+
+
+            <!-- Order History -->
+            <section class="profile-section card" id="orders">
+
+                <div class="profile-section__header">
+                    <div>
+                        <h2>Order History</h2>
+                        <p>View your previous orders and their statuses.</p>
+                    </div>
+                </div>
+
+                <div id="profile-orders">
+                    <!-- Orders will be rendered here -->
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="js/profile.js"></script>
+
+</body>
+</html>

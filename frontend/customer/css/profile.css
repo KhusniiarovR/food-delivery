@@ -1,0 +1,573 @@
+
+/* ==============================
+   Profile Header
+============================== */
+
+.profile-header {
+    height: var(--header-height);
+    padding: 0 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-header__logo {
+    color: var(--color-primary);
+
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.profile-header__menu {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: color 0.2s ease;
+}
+
+.profile-header__menu:hover {
+    color: var(--color-primary);
+}
+
+
+/* ==============================
+   Profile Layout
+============================== */
+
+.profile-layout {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 36px 40px;
+
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+}
+
+
+/* ==============================
+   Profile Sidebar
+============================== */
+
+.profile-sidebar {
+    padding: 24px 18px;
+
+    position: sticky;
+    top: 24px;
+}
+
+.profile-sidebar__user {
+    padding: 8px 0 24px;
+    text-align: center;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-avatar {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #FCE9DF;
+    border-radius: 50%;
+
+    font-size: 32px;
+}
+
+.profile-sidebar__user h2 {
+    margin-bottom: 6px;
+    font-size: 17px;
+}
+
+.profile-sidebar__user p {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+
+/* ==============================
+   Profile Navigation
+============================== */
+
+.profile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 20px 0;
+}
+
+.profile-nav__link {
+    padding: 12px 14px;
+
+    border-radius: var(--radius-medium);
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.profile-nav__link:hover,
+.profile-nav__link.active {
+    color: var(--color-primary-hover);
+    background-color: #FCE9DF;
+}
+
+
+/* ==============================
+   Logout Button
+============================== */
+
+.profile-logout {
+    width: 100%;
+}
+
+
+/* ==============================
+   Profile Content
+============================== */
+
+.profile-content {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profile-section {
+    padding: 28px;
+    scroll-margin-top: 24px;
+}
+
+.profile-section__header {
+    margin-bottom: 26px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.profile-section__header h1,
+.profile-section__header h2 {
+    margin-bottom: 7px;
+    font-size: 21px;
+}
+
+.profile-section__header p {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+
+/* ==============================
+   Profile Form
+============================== */
+
+.profile-form {
+    max-width: 680px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.profile-form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-form > button {
+    align-self: flex-start;
+    min-width: 140px;
+    margin-top: 4px;
+}
+
+
+/* ==============================
+   Empty Sections
+============================== */
+
+#profile-addresses,
+#profile-orders {
+    min-height: 70px;
+}
+
+
+/* ==============================
+   Order History
+============================== */
+
+.profile-orders {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.profile-order {
+    padding: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.profile-order__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.profile-order__number {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.profile-order__date {
+    margin-top: 5px;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.profile-order__status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background-color: #FCE9DF;
+    color: var(--color-primary-hover);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.profile-order__items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-order__item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.profile-order__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.profile-order__total {
+    font-weight: 700;
+}
+
+.profile-orders__empty {
+    padding: 24px 12px;
+    color: var(--color-text-secondary);
+    text-align: center;
+    font-size: 14px;
+}
+
+@media (max-width: 400px) {
+    .profile-order {
+        padding: 14px;
+    }
+
+    .profile-order__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* ==============================
+   Address Management
+============================== */
+
+#address-form-container {
+    margin-bottom: 24px;
+    padding: 22px;
+    background-color: var(--color-background);
+    border-radius: var(--radius-medium);
+}
+
+#address-form-container[hidden] {
+    display: none;
+}
+
+.address-default-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.address-default-option input {
+    accent-color: var(--color-primary);
+}
+
+.profile-address-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.profile-addresses {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.profile-address {
+    padding: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.profile-address__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.profile-address__title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.profile-address__default {
+    padding: 5px 9px;
+    background-color: #FCE9DF;
+    color: var(--color-primary-hover);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profile-address__details {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.profile-address__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.profile-address__actions button {
+    font-size: 13px;
+}
+
+.profile-addresses__empty {
+    padding: 20px 12px;
+    color: var(--color-text-secondary);
+    text-align: center;
+    font-size: 14px;
+}
+
+@media (max-width: 400px) {
+    #address-form-container {
+        padding: 16px;
+    }
+
+    .profile-address {
+        padding: 14px;
+    }
+
+    .profile-address__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* ==============================
+   Responsive
+============================== */
+
+@media (max-width: 900px) {
+    .profile-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+        padding: 28px 20px;
+        gap: 20px;
+    }
+
+    .profile-section {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 650px) {
+    .profile-header {
+        padding: 0 20px;
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+        padding: 20px 14px;
+    }
+
+    .profile-sidebar {
+        position: static;
+    }
+
+    .profile-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .profile-nav__link {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .profile-form__row {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-section__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 400px) {
+    .profile-section {
+        padding: 18px;
+    }
+
+    .profile-nav__link {
+        flex-basis: 100%;
+    }
+}
+
+/* ==============================
+   Order Delivery and Review
+============================== */
+
+.profile-order__delivery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin-top: 14px;
+}
+
+.profile-order__delivery-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.profile-review__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 0;
+    width: auto;
+}
+
+.profile-review__actions button {
+    min-width: auto;
+    padding: 8px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.profile-review__actions button[data-action="delete-review"] {
+    color: #B54747;
+    border-color: #EBCACA;
+    background-color: #FFF8F8;
+}
+
+.profile-review__actions button[data-action="delete-review"]:hover {
+    background-color: #FCECEC;
+}
+
+
+/* ==============================
+   Review Form
+============================== */
+
+.profile-review-form {
+    margin-top: 18px;
+    padding: 20px;
+    background-color: var(--color-background);
+    border-radius: var(--radius-medium);
+}
+
+.profile-review-form[hidden] {
+    display: none;
+}
+
+.profile-review-form h3 {
+    margin-bottom: 18px;
+    font-size: 17px;
+}
+
+.profile-review-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.profile-review-form__field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-review-form__field textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.profile-review-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}

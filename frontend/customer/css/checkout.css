@@ -314,3 +314,94 @@
     opacity: 0.5;
 }
 
+
+/* ==============================
+   Promo Code
+============================== */
+
+.promo-code {
+    margin-bottom: 24px;
+}
+
+.promo-code__input {
+    display: flex;
+    gap: 10px;
+}
+
+.promo-code__input input {
+    flex: 1;
+    min-width: 0;
+    text-transform: uppercase;
+}
+
+.promo-code__input button {
+    flex-shrink: 0;
+}
+
+.promo-code__message {
+    min-height: 18px;
+    margin-top: 8px;
+
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.promo-code__message--success {
+    color: #27834A;
+}
+
+.promo-code__message--error {
+    color: #D64545;
+}
+
+
+/* ==============================
+   Order Summary Breakdown
+============================== */
+
+.checkout-summary__breakdown {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+.checkout-summary__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 14px;
+
+    font-size: 14px;
+}
+
+.checkout-summary__row span {
+    color: var(--color-text-secondary);
+}
+
+.checkout-summary__row strong {
+    font-weight: 600;
+}
+
+.checkout-summary__discount strong {
+    color: #27834A;
+}
+
+.checkout-summary__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.checkout-summary__total span {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.checkout-summary__total strong {
+    font-size: 22px;
+    font-weight: 700;
+}

@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Food House | Create Account</title>
+
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+
+    <main class="auth-page">
+
+        <section class="auth-card card">
+
+            <a href="index.html" class="auth-logo">
+                Food House
+            </a>
+
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p>Join Food House and order your favorite food.</p>
+            </div>
+
+            <form class="auth-form" id="register-form">
+
+                <div class="auth-form__row">
+
+                    <div class="auth-field">
+                        <label for="first-name">First Name</label>
+                        <input
+                            type="text"
+                            class="input"
+                            id="first-name"
+                            name="first_name"
+                            placeholder="Enter your first name"
+                            minlength="1"
+                            maxlength="50"
+                            autocomplete="given-name"
+                            required
+                        >
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="last-name">Last Name</label>
+                        <input
+                            type="text"
+                            class="input"
+                            id="last-name"
+                            name="last_name"
+                            placeholder="Enter your last name"
+                            minlength="1"
+                            maxlength="50"
+                            autocomplete="family-name"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="auth-field">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        class="input"
+                        id="email"
+                        name="email"
+                        placeholder="example@email.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        class="input"
+                        id="phone"
+                        name="phone"
+                        placeholder="+996 555 123 456"
+                        maxlength="20"
+                        autocomplete="tel"
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        class="input"
+                        id="password"
+                        name="password"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input
+                        type="password"
+                        class="input"
+                        id="confirm-password"
+                        name="confirm_password"
+                        placeholder="Repeat your password"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="button button--primary auth-submit"
+                >
+                    Create Account
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                Already have an account?
+                <a href="login.html">Sign In</a>
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

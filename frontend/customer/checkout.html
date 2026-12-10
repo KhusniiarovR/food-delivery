@@ -50,6 +50,17 @@
 
                 <form id="checkout-form">
 
+                    <div class="form-group" id="saved-address-group" hidden>
+                        <label for="saved-address-select">Saved Addresses</label>
+
+                        <select
+                            id="saved-address-select"
+                            class="input"
+                        >
+                            <option value="">Enter address manually</option>
+                        </select>
+                    </div>
+
                     <div class="form-group">
                         <label for="delivery-city">City</label>
                         <input
@@ -115,6 +126,37 @@
                         ></textarea>
                     </div>
 
+			<!-- Promo Code -->
+
+			<h2 class="checkout-subtitle">Promo Code</h2>
+
+			<div class="promo-code">
+			    <div class="promo-code__input">
+				<input
+				    type="text"
+				    id="promo-code"
+				    class="input"
+				    placeholder="Enter promo code"
+				    maxlength="50"
+				    autocomplete="off"
+				>
+
+				<button
+				    type="button"
+				    class="button button--secondary"
+				    id="apply-promo-button"
+				>
+				    Apply
+				</button>
+			    </div>
+
+			    <p
+				class="promo-code__message"
+				id="promo-message"
+				aria-live="polite"
+			    ></p>
+			</div>
+
 
                     <!-- Payment Method -->
 
@@ -163,10 +205,28 @@
                     <!-- Products will be rendered here -->
                 </div>
 
-                <div class="checkout-summary__total">
-                    <span>Total</span>
-                    <strong id="checkout-total">0 сом</strong>
-                </div>
+		 <div class="checkout-summary__breakdown">
+
+		    <div class="checkout-summary__row">
+			<span>Subtotal</span>
+			<strong id="checkout-subtotal">0 сом</strong>
+		    </div>
+
+		    <div
+			class="checkout-summary__row checkout-summary__discount"
+			id="checkout-discount-row"
+			hidden
+		    >
+			<span>Discount</span>
+			<strong id="checkout-discount">-0 сом</strong>
+		    </div>
+
+		    <div class="checkout-summary__total">
+			<span>Total</span>
+			<strong id="checkout-total">0 сом</strong>
+		    </div>
+
+		</div>
 
                 <button
                     type="submit"
