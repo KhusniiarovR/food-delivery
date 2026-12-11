@@ -326,3 +326,31 @@
     font-size: 14px;
 }
 
+
+/* ==============================
+   User Role Control
+============================== */
+
+.user-role-control {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-top: 18px;
+}
+
+.user-role-control label {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.user-role-control .select {
+    width: 100%;
+}
+
+.user-role-control .select:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+

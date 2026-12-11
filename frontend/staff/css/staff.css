@@ -84,6 +84,33 @@
 }
 
 
+.staff-sidebar__bottom .staff-nav__link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    border-radius: var(--radius-medium);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: normal;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.staff-sidebar__bottom .staff-nav__link:hover {
+    color: var(--color-text);
+    background-color: var(--color-background);
+}
+
+
 /* ==============================
    Main Content
 ============================== */

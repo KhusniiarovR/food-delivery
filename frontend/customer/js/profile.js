@@ -717,6 +717,20 @@ function renderProfileOrders() {
 ============================== */
 
 function initProfile() {
+    const currentUser = Auth.getCurrentUser();
+
+    if (!currentUser || currentUser.role !== "customer") {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const logoutButton = document.getElementById("logout-button");
+
+    logoutButton.addEventListener("click", () => {
+        Auth.logout();
+        window.location.href = "index.html";
+    });
+
     renderProfileInformation();
     renderProfileOrders();
     renderProfileAddresses();

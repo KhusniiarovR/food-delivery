@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users | Food House Admin</title>
+
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/staff.css">
+    <link rel="stylesheet" href="css/management.css">
+
+    <script src="../shared/js/auth.js" defer></script>
+    <script src="js/access.js" defer></script>
+    <script src="js/admin-access.js" defer></script>
+    <script src="js/users.js" defer></script>
+</head>
+<body>
+
+    <div class="staff-layout">
+
+        <!-- Sidebar -->
+        <aside class="staff-sidebar">
+
+            <div class="staff-sidebar__brand">
+                <h2>Food House</h2>
+                <span>Admin Panel</span>
+            </div>
+
+            <nav class="staff-nav">
+                <a href="index.html" class="staff-nav__link">
+                    Dashboard
+                </a>
+
+                <a href="orders.html" class="staff-nav__link">
+                    Orders
+                </a>
+
+                <a href="products.html" class="staff-nav__link">
+                    Products
+                </a>
+
+                <a href="categories.html" class="staff-nav__link">
+                    Categories
+                </a>
+
+                <a href="promotions.html" class="staff-nav__link">
+                    Promotions
+                </a>
+            </nav>
+
+            <div class="staff-sidebar__bottom">
+                <a href="../customer/index.html" class="staff-nav__link">
+                    Back to Store
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="staff-main">
+
+            <header class="staff-header">
+                <div>
+                    <h1>Users</h1>
+                    <p>Manage registered users and their roles</p>
+                </div>
+
+                <div class="staff-header__user">
+                    <div class="staff-header__avatar">A</div>
+
+                    <div>
+                        <strong>Admin</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="staff-content">
+
+                <div class="staff-page-heading">
+                    <h2>All Users</h2>
+                    <p>View registered users and manage their access levels.</p>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="toolbar">
+
+                    <div class="toolbar__search">
+                        <input
+                            type="search"
+                            id="users-search"
+                            class="input"
+                            placeholder="Search by name or email..."
+                        >
+                    </div>
+
+                    <select id="users-role-filter" class="select">
+                        <option value="all">All roles</option>
+                        <option value="customer">Customers</option>
+                        <option value="staff">Staff</option>
+                        <option value="admin">Administrators</option>
+                    </select>
+
+                </div>
+
+                <!-- Users List -->
+                <div id="users-list" class="management-list">
+                    <!-- Users will be rendered here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="users-empty" class="empty-state" hidden>
+                    <h3>No users found</h3>
+                    <p>Try changing your search or role filter.</p>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
