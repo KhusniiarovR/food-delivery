@@ -80,15 +80,120 @@
 
 
 /* ==============================
-   Cards
+   Buttons
+============================== */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 40px;
+    padding: 10px 18px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-medium);
+
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.button--primary {
+    color: var(--color-surface);
+    background-color: var(--color-primary);
+}
+
+.button--primary:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.button--secondary {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.button--secondary:hover {
+    background-color: var(--color-background);
+    border-color: #D8D3CA;
+}
+
+.button:active {
+    transform: scale(0.98);
+}
+
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+
+/* ==============================
+   Form Controls
+============================== */
+
+.input,
+.select,
+.textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 14px;
+
+    color: var(--color-text);
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    outline: none;
+    font: inherit;
+    font-size: 14px;
+
+    transition: border-color 0.2s ease;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+    color: var(--color-text-secondary);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+    border-color: var(--color-primary);
+}
+
+.textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+
+/* ==============================
+   Cards and Panels
 ============================== */
 
 .card {
     background-color: var(--color-surface);
-
     border: 1px solid var(--color-border);
     border-radius: var(--radius-large);
+    box-shadow: var(--shadow-card);
+}
 
+.panel {
+    padding: 24px;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
     box-shadow: var(--shadow-card);
 }
 
@@ -100,13 +205,16 @@
 .badge {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
 
-    padding: 5px 10px;
+    padding: 6px 11px;
 
     border-radius: 20px;
 
     font-size: 12px;
     font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .badge--primary {
@@ -117,6 +225,89 @@
 .badge--success {
     color: #287A4B;
     background-color: #E3F4E9;
+}
+
+.badge--warning {
+    color: #A56A13;
+    background-color: #FFF3D8;
+}
+
+.badge--info {
+    color: #2867A5;
+    background-color: #E3F0FC;
+}
+
+.badge--purple {
+    color: #8756B5;
+    background-color: #F0E8FA;
+}
+
+.badge--danger {
+    color: #B83D3D;
+    background-color: #FCE8E8;
+}
+
+.badge--neutral {
+    color: var(--color-text-secondary);
+    background-color: #F0EFEC;
+}
+
+
+/* ==============================
+   Toolbars
+============================== */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 20px;
+    margin-bottom: 24px;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-card);
+}
+
+.toolbar__search {
+    flex: 1;
+    min-width: 180px;
+}
+
+.toolbar__filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* ==============================
+   Empty States
+============================== */
+
+.empty-state {
+    padding: 60px 20px;
+
+    text-align: center;
+
+    background-color: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-large);
+}
+
+.empty-state h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.empty-state p {
+    margin-top: 8px;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 

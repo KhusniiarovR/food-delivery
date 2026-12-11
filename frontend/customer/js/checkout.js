@@ -44,20 +44,12 @@ let appliedPromotion = null;
 
 
 /* ==============================
-   Local Promotions TODO
+   Promotions
 ============================== */
 
-const LOCAL_PROMOTIONS = [
-    {
-        code: "WELCOME10",
-        discountType: "percentage",
-        discountValue: 15,
-        minOrderAmount: 500,
-        startsAt: "2026-12-03T11:41:50+06:00",
-        expiresAt: "2027-01-01T06:00:00+06:00",
-        usageLimit: 1,
-        isActive: true
-    }
+function getAvailablePromotions() {
+    return Promotions.getAll();
+}
 
 
 /* ==============================
@@ -106,7 +98,7 @@ function savePromotionUsage(code) {
 ============================== */
 
 function validatePromotion(code, subtotal) {
-    const promotion = LOCAL_PROMOTIONS.find(
+    const promotion = getAvailablePromotions().find(
         item => item.code.toUpperCase() === code.toUpperCase()
     );
 
@@ -117,7 +109,7 @@ function validatePromotion(code, subtotal) {
         };
     }
 
-    if (!promotion.isActive) {
+    if (promotion.isActive === false) {
         return {
             valid: false,
             message: "This promo code is inactive."

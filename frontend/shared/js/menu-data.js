@@ -3,7 +3,7 @@
    Menu Data (Temporary)
 ============================== */
 
-const categories = [
+let categories = [
     { id: 1, name: "Burgers" },
     { id: 2, name: "Pizza" },
     { id: 3, name: "Salads" },
@@ -11,7 +11,7 @@ const categories = [
     { id: 5, name: "Drinks" }
 ];
 
-const products = [
+let products = [
     {
         id: 1,
         categoryId: 1,
@@ -80,6 +80,39 @@ const products = [
 
 
 /* ==============================
+   Local Storage Initialization
+============================== */
+
+const PRODUCTS_STORAGE_KEY = "food-house-products";
+const CATEGORIES_STORAGE_KEY = "food-house-categories";
+
+function initializeMenuStorage() {
+    const savedProducts = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+    const savedCategories = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+
+    if (savedProducts === null) {
+        localStorage.setItem(
+            PRODUCTS_STORAGE_KEY,
+            JSON.stringify(products)
+        );
+    } else {
+        products = JSON.parse(savedProducts);
+    }
+
+    if (savedCategories === null) {
+        localStorage.setItem(
+            CATEGORIES_STORAGE_KEY,
+            JSON.stringify(categories)
+        );
+    } else {
+        categories = JSON.parse(savedCategories);
+    }
+}
+
+initializeMenuStorage();
+
+
+/* ==============================
    Public Menu API
 ============================== */
 
@@ -96,6 +129,23 @@ window.Menu = {
         return products.find(
             product => product.id === Number(productId)
         );
+    },
+
+    saveProducts(newProducts) {
+        products = newProducts;
+
+        localStorage.setItem(
+            PRODUCTS_STORAGE_KEY,
+            JSON.stringify(products)
+        );
+    },
+
+    saveCategories(newCategories) {
+        categories = newCategories;
+
+        localStorage.setItem(
+            CATEGORIES_STORAGE_KEY,
+            JSON.stringify(categories)
+        );
     }
 };
-

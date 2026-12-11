@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotions | Food House Staff</title>
+
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/staff.css">
+    <link rel="stylesheet" href="css/management.css">
+
+    <script src="../shared/js/promotion-data.js" defer></script>
+    <script src="js/promotions.js" defer></script>
+</head>
+<body>
+
+    <div class="staff-layout">
+
+        <!-- Sidebar -->
+        <aside class="staff-sidebar">
+
+            <div class="staff-sidebar__brand">
+                <h2>Food House</h2>
+                <span>Staff Panel</span>
+            </div>
+
+            <nav class="staff-nav">
+                <a href="index.html" class="staff-nav__link">
+                    Dashboard
+                </a>
+
+                <a href="orders.html" class="staff-nav__link">
+                    Orders
+                </a>
+
+                <a href="products.html" class="staff-nav__link">
+                    Products
+                </a>
+
+                <a href="categories.html" class="staff-nav__link">
+                    Categories
+                </a>
+
+                <a href="promotions.html" class="staff-nav__link active">
+                    Promotions
+                </a>
+            </nav>
+
+            <div class="staff-sidebar__bottom">
+                <a href="../customer/index.html" class="staff-nav__link">
+                    Back to Store
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="staff-main">
+
+            <header class="staff-header">
+                <div>
+                    <h1>Promotions</h1>
+                    <p>Manage discounts and promo codes</p>
+                </div>
+
+                <div class="staff-header__user">
+                    <div class="staff-header__avatar">J</div>
+
+                    <div>
+                        <strong>John</strong>
+                        <span>Staff</span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="staff-content">
+
+                <div class="staff-page-heading">
+                    <h2>All Promotions</h2>
+                    <p>Create and manage promotional offers for your customers.</p>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="toolbar">
+
+                    <div class="toolbar__search">
+                        <input
+                            type="search"
+                            id="promotions-search"
+                            class="input"
+                            placeholder="Search promo codes..."
+                        >
+                    </div>
+
+                    <select id="promotions-status-filter" class="select">
+                        <option value="all">All promotions</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+
+                    <button
+                        type="button"
+                        class="button button--primary"
+                        id="add-promotion-button"
+                    >
+                        + Add Promotion
+                    </button>
+
+                </div>
+
+                <!-- Promotions List -->
+                <div id="promotions-list" class="management-list">
+                    <!-- Promotions will be rendered here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="promotions-empty" class="empty-state" hidden>
+                    <h3>No promotions found</h3>
+                    <p>Try changing your search or filters.</p>
+                </div>
+
+                <!-- Promotion Modal -->
+                <div class="modal-overlay hidden" id="promotion-modal">
+
+                    <div class="modal">
+
+                        <div class="modal__header">
+                            <div>
+                                <h2 id="promotion-modal-title">Add Promotion</h2>
+                                <p>Enter promotion information</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="modal__close"
+                                id="close-promotion-modal"
+                                aria-label="Close"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <form id="promotion-form">
+
+                            <div class="modal__body">
+
+                                <div class="form-group">
+                                    <label for="promotion-code">Promo code</label>
+                                    <input
+                                        type="text"
+                                        id="promotion-code"
+                                        class="input"
+                                        required
+                                        maxlength="50"
+                                        placeholder="e.g. SUMMER20"
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="promotion-description">Description</label>
+                                    <textarea
+                                        id="promotion-description"
+                                        class="textarea"
+                                        maxlength="500"
+                                        placeholder="Describe the promotion..."
+                                    ></textarea>
+                                </div>
+
+                                <div class="form-row">
+
+                                    <div class="form-group">
+                                        <label for="promotion-discount-type">
+                                            Discount type
+                                        </label>
+
+                                        <select
+                                            id="promotion-discount-type"
+                                            class="select"
+                                            required
+                                        >
+                                            <option value="percentage">Percentage (%)</option>
+                                            <option value="fixed">Fixed amount (сом)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="promotion-discount-value">
+                                            Discount value
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="promotion-discount-value"
+                                            class="input"
+                                            required
+                                            min="0.01"
+                                            step="0.01"
+                                            placeholder="15"
+                                        >
+                                    </div>
+
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="promotion-min-order">
+                                        Minimum order amount (сом)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="promotion-min-order"
+                                        class="input"
+                                        required
+                                        min="0"
+                                        step="0.01"
+                                        value="0"
+                                    >
+                                </div>
+
+                                <div class="form-row">
+
+                                    <div class="form-group">
+                                        <label for="promotion-starts-at">
+                                            Start date
+                                        </label>
+
+                                        <input
+                                            type="datetime-local"
+                                            id="promotion-starts-at"
+                                            class="input"
+                                        >
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="promotion-expires-at">
+                                            Expiration date
+                                        </label>
+
+                                        <input
+                                            type="datetime-local"
+                                            id="promotion-expires-at"
+                                            class="input"
+                                        >
+                                    </div>
+
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="promotion-usage-limit">
+                                        Usage limit
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="promotion-usage-limit"
+                                        class="input"
+                                        min="1"
+                                        step="1"
+                                        placeholder="Unlimited"
+                                    >
+                                </div>
+
+                            </div>
+
+                            <div class="modal__footer">
+
+                                <button
+                                    type="button"
+                                    class="button button--secondary"
+                                    id="cancel-promotion-modal"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    class="button button--primary"
+                                    id="save-promotion-button"
+                                >
+                                    Save Promotion
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

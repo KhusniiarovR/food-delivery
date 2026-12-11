@@ -1,0 +1,374 @@
+
+/* ==============================
+   Staff Layout
+============================== */
+
+.staff-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* ==============================
+   Sidebar
+============================== */
+
+.staff-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    width: var(--sidebar-width);
+    padding: 28px 18px;
+
+    background-color: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+}
+
+.staff-sidebar__brand {
+    padding: 0 10px 32px;
+}
+
+.staff-sidebar__brand h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.staff-sidebar__brand span {
+    display: block;
+    margin-top: 5px;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.staff-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.staff-nav__link {
+    display: flex;
+    align-items: center;
+
+    padding: 12px 14px;
+
+    border-radius: var(--radius-medium);
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.staff-nav__link:hover {
+    color: var(--color-text);
+    background-color: var(--color-background);
+}
+
+.staff-nav__link.active {
+    color: var(--color-primary-hover);
+    background-color: #FCE9DF;
+}
+
+.staff-sidebar__bottom {
+    margin-top: auto;
+}
+
+
+/* ==============================
+   Main Content
+============================== */
+
+.staff-main {
+    flex: 1;
+    min-width: 0;
+
+    margin-left: var(--sidebar-width);
+}
+
+
+/* ==============================
+   Header
+============================== */
+
+.staff-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: var(--header-height);
+    padding: 16px 36px;
+
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.staff-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.staff-header p {
+    margin-top: 5px;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.staff-header__user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.staff-header__user strong {
+    display: block;
+    font-size: 14px;
+}
+
+.staff-header__user span {
+    display: block;
+    margin-top: 3px;
+
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.staff-header__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    color: var(--color-primary-hover);
+    background-color: #FCE9DF;
+
+    font-weight: 700;
+}
+
+
+/* ==============================
+   Page Content
+============================== */
+
+.staff-content {
+    padding: 36px;
+}
+
+.staff-page-heading {
+    margin-bottom: 24px;
+}
+
+.staff-page-heading h2 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.staff-page-heading p {
+    margin-top: 6px;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+
+/* ==============================
+   Dashboard Statistics
+============================== */
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+
+    margin-bottom: 28px;
+}
+
+.dashboard-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 24px;
+}
+
+.dashboard-stat span {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.dashboard-stat strong {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+
+/* ==============================
+   Recent Orders
+============================== */
+
+.dashboard-orders {
+    padding: 24px;
+}
+
+.dashboard-orders__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.dashboard-orders__header h2 {
+    font-size: 18px;
+}
+
+.dashboard-orders__header p {
+    margin-top: 5px;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.dashboard-orders__list {
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-order {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 24px;
+
+    padding: 20px 4px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.dashboard-order:last-child {
+    border-bottom: none;
+}
+
+.dashboard-order > div:first-child strong {
+    display: block;
+    font-size: 14px;
+}
+
+.dashboard-order > div:first-child span {
+    display: block;
+    margin-top: 5px;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.dashboard-order > strong:last-child {
+    font-size: 14px;
+}
+
+
+/* ==============================
+   Responsive
+============================== */
+
+@media (max-width: 1100px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .staff-sidebar {
+        position: static;
+
+        width: 100%;
+        padding: 16px;
+
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .staff-layout {
+        flex-direction: column;
+    }
+
+    .staff-sidebar__brand {
+        padding: 0 4px 16px;
+    }
+
+    .staff-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .staff-nav__link {
+        padding: 9px 11px;
+        font-size: 13px;
+    }
+
+    .staff-sidebar__bottom {
+        margin-top: 10px;
+    }
+
+    .staff-main {
+        margin-left: 0;
+    }
+
+    .staff-header {
+        padding: 18px;
+    }
+
+    .staff-content {
+        padding: 20px 16px;
+    }
+
+    .dashboard-stats {
+        gap: 12px;
+    }
+
+    .dashboard-stat {
+        padding: 18px;
+    }
+
+    .dashboard-stat strong {
+        font-size: 25px;
+    }
+
+    .dashboard-orders {
+        padding: 18px;
+    }
+
+    .dashboard-order {
+        gap: 10px;
+    }
+}
+
+@media (max-width: 420px) {
+    .dashboard-order {
+        grid-template-columns: 1fr auto;
+    }
+
+    .dashboard-order > strong:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .staff-header h1 {
+        font-size: 19px;
+    }
+}

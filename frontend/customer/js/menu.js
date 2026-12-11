@@ -47,12 +47,16 @@ function formatPrice(price) {
 ============================== */
 
 function renderCategories() {
-    const allCategories = [
+    const availableCategories = categories.filter(
+        category => category.isAvailable !== false
+    );
+
+    const visibleCategories = [
         { id: null, name: "All Items" },
-        ...categories
+        ...availableCategories
     ];
 
-    categoryList.innerHTML = allCategories.map(category => {
+    categoryList.innerHTML = visibleCategories.map(category => {
         const isActive = selectedCategory === category.id;
 
         return `
@@ -74,6 +78,15 @@ function renderCategories() {
 
 function getFilteredProducts() {
     return products.filter(product => {
+
+        const category = categories.find(
+            item => item.id === product.categoryId
+        );
+
+        const isProductAvailable = product.isAvailable !== false;
+        const isCategoryAvailable =
+            category && category.isAvailable !== false;
+
         const matchesCategory =
             selectedCategory === null ||
             product.categoryId === selectedCategory;
@@ -84,7 +97,12 @@ function getFilteredProducts() {
             product.name.toLowerCase().includes(query) ||
             product.description.toLowerCase().includes(query);
 
-        return matchesCategory && matchesSearch;
+        return (
+            isProductAvailable &&
+            isCategoryAvailable &&
+            matchesCategory &&
+            matchesSearch
+        );
     });
 }
 
