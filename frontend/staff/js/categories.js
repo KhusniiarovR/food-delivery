@@ -23,7 +23,8 @@ const categoryNameInput = document.getElementById("category-name");
    Categories State
 ============================== */
 
-let allCategories = Menu.getCategories();
+let allCategories = [];
+let allProducts = [];
 let searchQuery = "";
 let editingCategoryId = null;
 
@@ -44,6 +45,38 @@ function escapeCategoryHTML(value) {
 
         return entities[character];
     });
+}
+
+function mapApiCategory(category) {
+    return {
+        id: Number(category.id),
+        name: category.name,
+        isAvailable: category.is_active
+    };
+}
+
+function mapApiProduct(product) {
+    return {
+        id: Number(product.id),
+        categoryId: Number(product.category_id)
+    };
+}
+
+async function loadCategoriesPage() {
+    try {
+        const [apiCategories, apiProducts] = await Promise.all([
+            API.request("/categories/"),
+            API.request("/products/")
+        ]);
+
+        allCategories = apiCategories.map(mapApiCategory);
+        allProducts = apiProducts.map(mapApiProduct);
+
+        renderCategories();
+    } catch (error) {
+        console.error("Failed to load categories:", error);
+        alert("Failed to load categories. Please try again.");
+    }
 }
 
 
@@ -78,7 +111,7 @@ function closeCategoryModal() {
    Category Form
 ============================== */
 
-function handleCategoryFormSubmit(event) {
+async function handleCategoryFormSubmit(event) {
     event.preventDefault();
 
     const name = categoryNameInput.value.trim();
@@ -99,31 +132,34 @@ function handleCategoryFormSubmit(event) {
         return;
     }
 
-    if (editingCategoryId !== null) {
-        // Update existing category
-        allCategories = allCategories.map(category => {
-            if (category.id !== editingCategoryId) {
-                return category;
-            }
+	try {
+	    if (editingCategoryId !== null) {
+		const updatedCategory = await API.request(
+		    `/categories/${editingCategoryId}`,
+		    {
+			method: "PATCH",
+			body: { name }
+		    }
+		);
 
-            return {
-                ...category,
-                name
-            };
-        });
-    } else {
-        // Create new category
-        const newId = allCategories.length > 0
-            ? Math.max(...allCategories.map(category => category.id)) + 1
-            : 1;
+		allCategories = allCategories.map(category =>
+		    category.id === editingCategoryId
+			? mapApiCategory(updatedCategory)
+			: category
+		);
+	    } else {
+		const createdCategory = await API.request("/categories/", {
+		    method: "POST",
+		    body: { name }
+		});
 
-        allCategories.push({
-            id: newId,
-            name
-        });
-    }
-
-    Menu.saveCategories(allCategories);
+		allCategories.push(mapApiCategory(createdCategory));
+	    }
+	} catch (error) {
+	    console.error("Failed to save category:", error);
+	    alert(error.message || "Failed to save category.");
+	    return;
+	}
 
     renderCategories();
     closeCategoryModal();
@@ -158,9 +194,9 @@ function renderCategories() {
     categoriesEmpty.hidden = true;
 
     categoriesList.innerHTML = filteredCategories.map(category => {
-        const productsCount = Menu.getProducts().filter(
-            product => product.categoryId === category.id
-        ).length;
+	const productsCount = allProducts.filter(
+	    product => product.categoryId === category.id
+	).length;
 
         return `
             <article class="management-card">
@@ -262,18 +298,16 @@ function initCategoryEvents() {
 	   Delete Category
 	============================== */
 
-	function deleteCategory(categoryId) {
+	async function deleteCategory(categoryId) {
 	    const category = allCategories.find(
 		item => item.id === categoryId
 	    );
 
 	    if (!category) return;
 
-	    const products = Menu.getProducts();
-
-	    const productsCount = products.filter(
-		product => product.categoryId === categoryId
-	    ).length;
+		const productsCount = allProducts.filter(
+		    product => product.categoryId === categoryId
+		).length;
 
 	    if (productsCount > 0) {
 		alert(
@@ -289,16 +323,23 @@ function initCategoryEvents() {
 
 	    if (!confirmed) return;
 
-	    allCategories = allCategories.filter(
-		item => item.id !== categoryId
-	    );
+		try {
+		    await API.request(`/categories/${categoryId}`, {
+			method: "DELETE"
+		    });
 
-	    Menu.saveCategories(allCategories);
+		    allCategories = allCategories.filter(
+			item => item.id !== categoryId
+		    );
 
-	    renderCategories();
+		    renderCategories();
+		} catch (error) {
+		    console.error("Failed to delete category:", error);
+		    alert(error.message || "Failed to delete category.");
+		}
 	}
 
-	categoriesList.addEventListener("click", event => {
+	categoriesList.addEventListener("click", async event => {
 	    const button = event.target.closest("button[data-action]");
 
 	    if (!button) return;
@@ -316,21 +357,36 @@ function initCategoryEvents() {
 		openCategoryModal(category);
 	    }
 
-	    if (action === "toggle") {
-		allCategories = allCategories.map(category => {
-		    if (category.id !== categoryId) {
-			return category;
+		if (action === "toggle") {
+		    const category = allCategories.find(
+			item => item.id === categoryId
+		    );
+
+		    if (!category) return;
+
+		    try {
+			const updatedCategory = await API.request(
+			    `/categories/${categoryId}`,
+			    {
+				method: "PATCH",
+				body: {
+				    is_active: category.isAvailable === false
+				}
+			    }
+			);
+
+			allCategories = allCategories.map(item =>
+			    item.id === categoryId
+				? mapApiCategory(updatedCategory)
+				: item
+			);
+
+			renderCategories();
+		    } catch (error) {
+			console.error("Failed to update category status:", error);
+			alert(error.message || "Failed to update category status.");
 		    }
-
-		    return {
-			...category,
-			isAvailable: category.isAvailable === false
-		    };
-		});
-
-		Menu.saveCategories(allCategories);
-		renderCategories();
-	    }
+		}
 
 		if (action === "delete") {
 		    deleteCategory(categoryId);
@@ -344,8 +400,8 @@ function initCategoryEvents() {
 ============================== */
 
 function initCategoriesPage() {
-    renderCategories();
     initCategoryEvents();
+    loadCategoriesPage();
 }
 
 initCategoriesPage();
