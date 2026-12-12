@@ -14,7 +14,8 @@ const roleFilter = document.getElementById("users-role-filter");
    Users State
 ============================== */
 
-let allUsers = Auth.getUsers();
+let allUsers = [];
+let currentUser = null;
 
 let searchQuery = "";
 let selectedRole = "all";
@@ -57,6 +58,34 @@ function getUserFullName(user) {
     const lastName = user.last_name || "";
 
     return `${firstName} ${lastName}`.trim() || "Unnamed user";
+}
+
+
+/* ==============================
+   Load Users
+============================== */
+
+async function loadUsers() {
+    try {
+        currentUser = await Auth.getCurrentUser();
+
+        if (!currentUser || currentUser.role !== "admin") {
+            window.location.replace("../customer/login.html");
+            return;
+        }
+
+        allUsers = await API.request("/users/");
+
+        renderUsers();
+
+    } catch (error) {
+        console.error("Failed to load users:", error);
+
+        usersList.innerHTML = "";
+        usersEmpty.hidden = false;
+
+        alert("Failed to load users. Please try again.");
+    }
 }
 
 
@@ -133,7 +162,7 @@ function renderUsers() {
 			id="user-role-${escapeUserHTML(user.id)}"
 			class="select"
 			data-user-id="${escapeUserHTML(user.id)}"
-			${user.id === Auth.getCurrentUser().id ? "disabled" : ""}
+			${user.id === currentUser.id ? "disabled" : ""}
 		    >
 			<option value="customer" ${user.role === "customer" ? "selected" : ""}>
 			    Customer
@@ -171,7 +200,7 @@ function initUsersEvents() {
     });
 
     // Change user role
-    usersList.addEventListener("change", event => {
+    usersList.addEventListener("change", async event => {
         const select = event.target.closest("select[data-user-id]");
 
         if (!select) return;
@@ -179,17 +208,36 @@ function initUsersEvents() {
         const userId = select.dataset.userId;
         const newRole = select.value;
 
-        const result = Auth.updateUserRole(userId, newRole);
+        select.disabled = true;
 
-        if (!result.success) {
-            alert(result.message);
-            renderUsers();
-            return;
+        try {
+            const updatedUser = await API.request(`/users/${userId}/role`, {
+                method: "PATCH",
+                body: {
+                    role: newRole
+                }
+            });
+
+            allUsers = allUsers.map(user =>
+                user.id === updatedUser.id ? updatedUser : user
+            );
+
+            alert("User role updated successfully.");
+
+        } catch (error) {
+            console.error("Failed to update user role:", error);
+
+            alert(error.message || "Failed to update user role.");
+
+            const user = allUsers.find(user => user.id === Number(userId));
+
+            if (user) {
+                select.value = user.role;
+            }
+
+        } finally {
+            select.disabled = false;
         }
-
-        allUsers = Auth.getUsers();
-
-        alert("User role updated successfully.");
 
         renderUsers();
     });
@@ -200,9 +248,9 @@ function initUsersEvents() {
    Initialize Users Page
 ============================== */
 
-function initUsersPage() {
-    renderUsers();
+async function initUsersPage() {
     initUsersEvents();
+    await loadUsers();
 }
 
 initUsersPage();

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -29,3 +30,7 @@ class UserUpdate(BaseModel):
     last_name: str = Field(default=None, min_length=1, max_length=50)
     email: EmailStr = None
     phone: str | None = Field(default=None, max_length=20)
+
+
+class UserRoleUpdate(BaseModel):
+    role: Literal["customer", "staff", "admin"]
