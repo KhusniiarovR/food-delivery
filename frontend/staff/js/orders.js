@@ -49,15 +49,43 @@ function escapeOrderHTML(value) {
     });
 }
 
-function getOrders() {
-    try {
-        const storedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
-        const orders = storedOrders ? JSON.parse(storedOrders) : [];
+let orders = [];
 
-        return Array.isArray(orders) ? orders : [];
+function getOrders() {
+    return orders;
+}
+
+function mapApiOrder(order) {
+    return {
+        id: order.id,
+        status: order.status,
+        createdAt: order.created_at,
+        total: Number(order.total_amount),
+        delivery: {
+            city: order.delivery_city,
+            street: order.delivery_street,
+            building: order.delivery_building,
+            apartment: order.delivery_apartment,
+            paymentMethod: order.payment_method
+        },
+        items: order.items.map(item => ({
+            name: item.product_name,
+            quantity: item.quantity
+        }))
+    };
+}
+
+async function loadOrders() {
+    try {
+        const apiOrders = await API.request("/orders/");
+        orders = apiOrders.map(mapApiOrder);
+        renderOrders();
     } catch (error) {
-        console.error("Could not load orders:", error);
-        return [];
+        console.error("Failed to load orders:", error);
+        ordersList.innerHTML = "";
+        ordersEmpty.textContent = "Could not load orders. Please try again.";
+        ordersEmpty.classList.remove("hidden");
+        ordersList.classList.add("hidden");
     }
 }
 
@@ -258,9 +286,7 @@ function filterOrders(orders) {
    Update Order Status
 ============================== */
 
-function updateOrderStatus(orderId, newStatus) {
-    const orders = getOrders();
-
+async function updateOrderStatus(orderId, newStatus) {
     const order = orders.find(
         item => String(item.id) === String(orderId)
     );
@@ -277,23 +303,23 @@ function updateOrderStatus(orderId, newStatus) {
         console.error(
             `Invalid status transition: ${order.status} → ${newStatus}`
         );
-
         return;
     }
 
-    order.status = newStatus;
-
     try {
-        localStorage.setItem(
-            ORDERS_STORAGE_KEY,
-            JSON.stringify(orders)
-        );
+        await API.request(`/orders/${orderId}/status`, {
+            method: "POST",
+            body: {
+                status: newStatus
+            }
+        });
 
+        order.status = newStatus;
         renderOrders();
 
     } catch (error) {
         console.error("Failed to update order status:", error);
-        alert("Could not save the new order status.");
+        alert(error.message || "Could not update order status.");
     }
 }
 
@@ -348,4 +374,4 @@ ordersList.addEventListener("click", event => {
    Initialization
 ============================== */
 
-renderOrders();
+loadOrders();
