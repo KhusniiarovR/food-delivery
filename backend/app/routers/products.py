@@ -28,7 +28,6 @@ router = APIRouter(
 def get_products(
     category_id: int | None = None,
     is_available: bool | None = None,
-    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     query = select(Product)
@@ -36,11 +35,7 @@ def get_products(
     if category_id is not None:
         query = query.where(Product.category_id == category_id)
 
-    if current_user.role == "customer":
-        query = query.where(Product.is_available == True)
-
-    elif is_available is not None:
-        query = query.where(Product.is_available == is_available)
+    query = query.where(Product.is_available == True)
 
     query = query.order_by(Product.id)
 

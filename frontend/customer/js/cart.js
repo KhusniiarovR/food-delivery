@@ -395,7 +395,3 @@ function initCart() {
 
     renderCart();
 }
-
-
-document.addEventListener("DOMContentLoaded", initCart);
-

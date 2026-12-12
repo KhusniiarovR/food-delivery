@@ -125,6 +125,11 @@ window.Menu = {
         return products;
     },
 
+    setData(newCategories, newProducts) {
+        categories = newCategories;
+        products = newProducts;
+    },
+
     getProductById(productId) {
         return products.find(
             product => product.id === Number(productId)

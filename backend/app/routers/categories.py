@@ -23,16 +23,11 @@ router = APIRouter(
 @router.get("/", response_model=list[CategoryResponse])
 def get_categories(
     active_only: bool | None = None,
-    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     statement = select(Category)
 
-    if current_user.role == "customer":
-        statement = statement.where(Category.is_active == True)
-
-    elif active_only is not None:
-        statement = statement.where(Category.is_active == active_only)
+    statement = statement.where(Category.is_active == True)
 
     statement = statement.order_by(Category.display_order)
 

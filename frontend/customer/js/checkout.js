@@ -574,11 +574,50 @@ function initCheckoutEvents() {
    Initialize Checkout
 ============================== */
 
+
 async function initCheckout() {
-    renderCheckoutItems();
-    initCheckoutEvents();
-    await renderSavedAddresses();
+    try {
+        const [apiCategories, apiProducts] = await Promise.all([
+            API.request("/categories/"),
+            API.request("/products/")
+        ]);
+
+        const categories = apiCategories.map(category => ({
+            id: Number(category.id),
+            name: category.name,
+            isAvailable: category.is_active
+        }));
+
+        const products = apiProducts.map(product => ({
+            id: Number(product.id),
+            categoryId: Number(product.category_id),
+            name: product.name,
+            description: product.description || "",
+            price: Number(product.price),
+            icon: "🍽️",
+            imageUrl: product.image_url,
+            isAvailable: product.is_available
+        }));
+
+        Menu.setData(categories, products);
+
+        renderCheckoutItems();
+        initCheckoutEvents();
+        await renderSavedAddresses();
+
+    } catch (error) {
+        console.error("Failed to initialize checkout:", error);
+
+        checkoutItems.innerHTML = `
+            <p class="empty-message">
+                Failed to load checkout. Please refresh the page.
+            </p>
+        `;
+
+        placeOrderButton.disabled = true;
+    }
 }
+
 
 document.addEventListener("DOMContentLoaded", initCheckout);
 
