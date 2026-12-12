@@ -2,9 +2,7 @@
    Profile Configuration
 ============================== */
 
-const ORDERS_STORAGE_KEY = "food-house-orders";
-const ADDRESSES_STORAGE_KEY = "food-house-addresses";
-const PROFILE_STORAGE_KEY = "food-house-profile";
+let profileOrdersData = [];
 const REVIEWS_STORAGE_KEY = "food-house-reviews";
 
 /* ==============================
@@ -78,22 +76,9 @@ function formatOrderDate(dateString) {
    Load Orders
 ============================== */
 
-function loadProfileOrders() {
-    try {
-        const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
-
-        if (!savedOrders) {
-            return [];
-        }
-
-        const orders = JSON.parse(savedOrders);
-
-        return Array.isArray(orders) ? orders : [];
-
-    } catch (error) {
-        console.error("Failed to load profile orders:", error);
-        return [];
-    }
+async function loadProfileOrders() {
+    profileOrdersData = await API.request("/orders/");
+    return profileOrdersData;
 }
 
 
@@ -136,77 +121,8 @@ function saveProfileReviews(reviews) {
    Load Addresses
 ============================== */
 
-function loadProfileAddresses() {
-    try {
-        const savedAddresses = localStorage.getItem(ADDRESSES_STORAGE_KEY);
-
-        if (!savedAddresses) {
-            return [];
-        }
-
-        const addresses = JSON.parse(savedAddresses);
-
-        return Array.isArray(addresses) ? addresses : [];
-
-    } catch (error) {
-        console.error("Failed to load profile addresses:", error);
-        return [];
-    }
-}
-
-
-/* ==============================
-   Save Addresses
-============================== */
-
-function saveProfileAddresses(addresses) {
-    localStorage.setItem(
-        ADDRESSES_STORAGE_KEY,
-        JSON.stringify(addresses)
-    );
-}
-
-
-/* ==============================
-   Load Profile Information
-============================== */
-
-function loadProfileInformation() {
-    try {
-        const savedProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
-
-        if (!savedProfile) {
-            return null;
-        }
-
-        const profile = JSON.parse(savedProfile);
-
-        if (
-            typeof profile !== "object" ||
-            profile === null ||
-            Array.isArray(profile)
-        ) {
-            return null;
-        }
-
-        return profile;
-
-    } catch (error) {
-        console.error("Failed to load profile information:", error);
-        return null;
-    }
-}
-
-
-/* ==============================
-   Save Profile Information
-============================== */
-
-function saveProfileInformation(profile) {
-    localStorage.setItem(
-        PROFILE_STORAGE_KEY,
-        JSON.stringify(profile)
-    );
+async function loadProfileAddresses() {
+    return API.request("/addresses/");
 }
 
 
@@ -214,17 +130,24 @@ function saveProfileInformation(profile) {
    Render Profile Information
 ============================== */
 
-function renderProfileInformation() {
-    const profile = loadProfileInformation();
+async function renderProfileInformation() {
+    try {
+        const profile = await Auth.getCurrentUser();
 
-    if (!profile) {
-        return;
+        if (!profile) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        profileFirstName.value = profile.first_name || "";
+        profileLastName.value = profile.last_name || "";
+        profileEmail.value = profile.email || "";
+        profilePhone.value = profile.phone || "";
+
+    } catch (error) {
+        console.error("Failed to load profile information:", error);
+        alert("Failed to load personal information. Please try again.");
     }
-
-    profileFirstName.value = profile.first_name || "";
-    profileLastName.value = profile.last_name || "";
-    profileEmail.value = profile.email || "";
-    profilePhone.value = profile.phone || "";
 }
 
 
@@ -232,22 +155,32 @@ function renderProfileInformation() {
    Save Profile Information
 ============================== */
 
-function handleProfileSubmit(event) {
+async function handleProfileSubmit(event) {
     event.preventDefault();
 
     const profile = {
         first_name: profileFirstName.value.trim(),
         last_name: profileLastName.value.trim(),
         email: profileEmail.value.trim(),
-        phone: profilePhone.value.trim()
+        phone: profilePhone.value.trim() || null
     };
 
     try {
-        saveProfileInformation(profile);
+        const updatedProfile = await API.request("/auth/me", {
+            method: "PATCH",
+            body: profile
+        });
+
+        profileFirstName.value = updatedProfile.first_name || "";
+        profileLastName.value = updatedProfile.last_name || "";
+        profileEmail.value = updatedProfile.email || "";
+        profilePhone.value = updatedProfile.phone || "";
+
         alert("Personal information saved successfully.");
+
     } catch (error) {
         console.error("Failed to save profile information:", error);
-        alert("Failed to save personal information. Please try again.");
+        alert(error.message || "Failed to save personal information. Please try again.");
     }
 }
 
@@ -256,13 +189,17 @@ function handleProfileSubmit(event) {
    Render Addresses
 ============================== */
 
-function renderProfileAddresses() {
-    const addresses = loadProfileAddresses();
+async function renderProfileAddresses() {
+    let addresses;
 
-    if (addresses.length === 0) {
+    try {
+        addresses = await loadProfileAddresses();
+    } catch (error) {
+        console.error("Failed to load profile addresses:", error);
+
         profileAddresses.innerHTML = `
             <div class="profile-addresses__empty">
-                You haven't saved any delivery addresses yet.
+                Failed to load delivery addresses. Please try again.
             </div>
         `;
 
@@ -282,7 +219,7 @@ function renderProfileAddresses() {
                     ${escapeProfileHTML(address.building)}
                 </div>
 
-                ${address.isDefault ? `
+                ${address.is_default ? `
                     <span class="profile-address__default">
                         Default Address
                     </span>
@@ -294,14 +231,14 @@ function renderProfileAddresses() {
                 ${address.apartment
                     ? `Apartment: ${escapeProfileHTML(address.apartment)}<br>`
                     : ""}
-                ${address.instructions
-                    ? `Instructions: ${escapeProfileHTML(address.instructions)}`
+                ${address.comment
+                    ? `Instructions: ${escapeProfileHTML(address.comment)}`
                     : ""}
             </div>
 
             <div class="profile-address__actions">
 
-                ${!address.isDefault ? `
+                ${!address.is_default ? `
                     <button
                         type="button"
                         class="button button--secondary"
@@ -350,7 +287,7 @@ function closeAddressForm() {
    Add Address
 ============================== */
 
-function handleAddressSubmit(event) {
+async function handleAddressSubmit(event) {
     event.preventDefault();
 
     const city = addressCity.value.trim();
@@ -361,35 +298,27 @@ function handleAddressSubmit(event) {
         return;
     }
 
-    const addresses = loadProfileAddresses();
-
-    const isDefault = addressDefault.checked || addresses.length === 0;
-
-    if (isDefault) {
-        addresses.forEach(address => {
-            address.isDefault = false;
-        });
-    }
-
     const newAddress = {
-        id: Date.now(),
         city,
         street,
         building,
-        apartment: addressApartment.value.trim(),
-        instructions: addressInstructions.value.trim(),
-        isDefault
+        apartment: addressApartment.value.trim() || null,
+        comment: addressInstructions.value.trim() || null,
+        is_default: addressDefault.checked
     };
 
-    addresses.push(newAddress);
-
     try {
-        saveProfileAddresses(addresses);
-        renderProfileAddresses();
+        await API.request("/addresses/", {
+            method: "POST",
+            body: newAddress
+        });
+
+        await renderProfileAddresses();
         closeAddressForm();
+
     } catch (error) {
         console.error("Failed to save address:", error);
-        alert("Failed to save address. Please try again.");
+        alert(error.message || "Failed to save address. Please try again.");
     }
 }
 
@@ -398,24 +327,25 @@ function handleAddressSubmit(event) {
    Address Actions
 ============================== */
 
-function setDefaultAddress(addressId) {
-    const addresses = loadProfileAddresses();
-
-    addresses.forEach(address => {
-        address.isDefault = String(address.id) === String(addressId);
-    });
-
+async function setDefaultAddress(addressId) {
     try {
-        saveProfileAddresses(addresses);
-        renderProfileAddresses();
+        await API.request(`/addresses/${addressId}`, {
+            method: "PATCH",
+            body: {
+                is_default: true
+            }
+        });
+
+        await renderProfileAddresses();
+
     } catch (error) {
         console.error("Failed to update default address:", error);
-        alert("Failed to update address. Please try again.");
+        alert(error.message || "Failed to update default address. Please try again.");
     }
 }
 
 
-function deleteAddress(addressId) {
+async function deleteAddress(addressId) {
     const confirmed = confirm(
         "Are you sure you want to delete this address?"
     );
@@ -424,28 +354,16 @@ function deleteAddress(addressId) {
         return;
     }
 
-    const addresses = loadProfileAddresses();
-
-    const updatedAddresses = addresses.filter(
-        address => String(address.id) !== String(addressId)
-    );
-
-    if (
-        addresses.some(
-            address => String(address.id) === String(addressId) &&
-                address.isDefault
-        ) &&
-        updatedAddresses.length > 0
-    ) {
-        updatedAddresses[0].isDefault = true;
-    }
-
     try {
-        saveProfileAddresses(updatedAddresses);
-        renderProfileAddresses();
+        await API.request(`/addresses/${addressId}`, {
+            method: "DELETE"
+        });
+
+        await renderProfileAddresses();
+
     } catch (error) {
         console.error("Failed to delete address:", error);
-        alert("Failed to delete address. Please try again.");
+        alert(error.message || "Failed to delete address. Please try again.");
     }
 }
 
@@ -454,15 +372,17 @@ function deleteAddress(addressId) {
    Render Order History
 ============================== */
 
-function renderProfileOrders() {
-    const orders = loadProfileOrders();
+async function renderProfileOrders() {
+    let orders;
 
-    if (orders.length === 0) {
+    try {
+        orders = await loadProfileOrders();
+    } catch (error) {
+        console.error("Failed to load profile orders:", error);
+
         profileOrders.innerHTML = `
             <div class="profile-orders__empty">
-                You haven't placed any orders yet.
-                <br>
-                <a href="index.html">Explore our menu</a>
+                Failed to load order history. Please try again.
             </div>
         `;
 
@@ -481,12 +401,10 @@ function renderProfileOrders() {
             item => String(item.order_id) === String(order.id)
         );
 
-	const delivery = order.delivery || {};
-
 	const addressParts = [
-	    delivery.city,
-	    delivery.street,
-	    delivery.building
+	    order.delivery_city,
+	    order.delivery_street,
+	    order.delivery_building
 	].filter(Boolean);
 
 	const deliveryAddress = addressParts.join(", ");
@@ -502,7 +420,7 @@ function renderProfileOrders() {
         const renderedItems = items.map(item => `
             <div class="profile-order__item">
                 <span>
-                    ${escapeProfileHTML(item.name)}
+                    ${escapeProfileHTML(item.product_name)}
                     × ${Number(item.quantity) || 0}
                 </span>
 
@@ -644,7 +562,7 @@ function renderProfileOrders() {
                         </div>
 
                         <div class="profile-order__date">
-                            ${formatOrderDate(order.createdAt)}
+                            ${formatOrderDate(order.created_at)}
                         </div>
                     </div>
 
@@ -698,7 +616,7 @@ function renderProfileOrders() {
 			    <span>Total</span>
 
 			    <span class="profile-order__total">
-				${formatProfilePrice(Number(order.total) || 0)}
+				${formatProfilePrice(Number(order.total_amount) || 0)}
 			    </span>
 			</div>
 		    </div>
@@ -716,8 +634,16 @@ function renderProfileOrders() {
    Initialize Profile
 ============================== */
 
-function initProfile() {
-    const currentUser = Auth.getCurrentUser();
+async function initProfile() {
+    let currentUser;
+
+    try {
+        currentUser = await Auth.getCurrentUser();
+    } catch (error) {
+        console.error("Failed to verify user:", error);
+        window.location.href = "login.html";
+        return;
+    }
 
     if (!currentUser || currentUser.role !== "customer") {
         window.location.href = "login.html";
@@ -732,8 +658,8 @@ function initProfile() {
     });
 
     renderProfileInformation();
-    renderProfileOrders();
-    renderProfileAddresses();
+    await renderProfileOrders();
+    await renderProfileAddresses();
 
     profileForm.addEventListener("submit", handleProfileSubmit);
 
@@ -876,10 +802,9 @@ function initProfile() {
 		return;
 	    }
 
-	    const orders = loadProfileOrders();
-	    const order = orders.find(
-		item => String(item.id) === String(orderId)
-	    );
+		const order = profileOrdersData.find(
+		    item => String(item.id) === String(orderId)
+		);
 
 	    if (!order || order.status !== "delivered") {
 		alert("Only delivered orders can be reviewed.");

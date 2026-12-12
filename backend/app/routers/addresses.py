@@ -66,9 +66,21 @@ def create_address(
     current_user: User = Depends(require_roles("customer")),
     db: Session = Depends(get_db),
 ):
+    existing_addresses = db.scalars(
+        select(Address).where(Address.user_id == current_user.id)
+    ).all()
+
+    address_data_dict = address_data.model_dump()
+
+    if not existing_addresses or address_data_dict["is_default"]:
+        for existing_address in existing_addresses:
+            existing_address.is_default = False
+
+        address_data_dict["is_default"] = True
+
     address = Address(
         user_id=current_user.id,
-        **address_data.model_dump(),
+        **address_data_dict,
     )
 
     db.add(address)
@@ -110,6 +122,17 @@ def update_address(
                 detail=f"{field} cannot be null",
             )
 
+    if update_data.get("is_default") is True:
+        other_addresses = db.scalars(
+            select(Address).where(
+                Address.user_id == current_user.id,
+                Address.id != address.id,
+            )
+        ).all()
+
+        for other_address in other_addresses:
+            other_address.is_default = False
+
     for field, value in update_data.items():
         setattr(address, field, value)
 
@@ -142,6 +165,21 @@ def delete_address(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Address not found",
         )
+
+    was_default = address.is_default
+
+    db.delete(address)
+
+    if was_default:
+        next_address = db.scalar(
+            select(Address)
+            .where(Address.user_id == current_user.id)
+            .order_by(Address.id)
+            .limit(1)
+        )
+
+        if next_address is not None:
+            next_address.is_default = True
 
     db.delete(address)
 

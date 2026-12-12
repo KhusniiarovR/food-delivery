@@ -1,6 +1,14 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-    const currentUser = Auth.getCurrentUser();
+document.addEventListener("DOMContentLoaded", async () => {
+    let currentUser;
+
+    try {
+        currentUser = await Auth.getCurrentUser();
+    } catch (error) {
+        console.error("Failed to verify authentication:", error);
+        alert("Unable to verify your session. Please try again.");
+        return;
+    }
 
     // Only staff and admins can access Staff Panel.
     if (!currentUser || !["staff", "admin"].includes(currentUser.role)) {

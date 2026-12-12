@@ -3,6 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class AddressCreate(BaseModel):
     label: str | None = Field(default=None, max_length=50)
+    is_default: bool = False
 
     city: str = Field(min_length=1, max_length=50)
     street: str = Field(min_length=1, max_length=50)
@@ -17,6 +18,7 @@ class AddressCreate(BaseModel):
 
 class AddressUpdate(BaseModel):
     label: str | None = Field(default=None, max_length=50)
+    is_default: bool | None = None
 
     city: str | None = Field(default=None, min_length=1, max_length=50)
     street: str | None = Field(default=None, min_length=1, max_length=50)
@@ -32,6 +34,7 @@ class AddressUpdate(BaseModel):
 class AddressResponse(BaseModel):
     id: int
     label: str | None
+    is_default: bool
     city: str
     street: str
     building: str

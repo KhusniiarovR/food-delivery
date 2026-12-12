@@ -1,5 +1,14 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const currentUser = Auth.getCurrentUser();
+
+document.addEventListener("DOMContentLoaded", async () => {
+    let currentUser;
+
+    try {
+        currentUser = await Auth.getCurrentUser();
+    } catch (error) {
+        console.error("Failed to verify administrator access:", error);
+        window.location.replace("../customer/login.html");
+        return;
+    }
 
     if (!currentUser) {
         window.location.replace("../customer/login.html");

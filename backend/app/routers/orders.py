@@ -48,7 +48,10 @@ def get_orders(
 ):
     statement = (
         select(Order)
-        .options(selectinload(Order.items))
+        .options(
+            selectinload(Order.items).selectinload(OrderItem.product),
+            selectinload(Order.promotion_usage).selectinload(PromotionUsage.promotion),
+        )
         .order_by(Order.created_at.desc())
     )
 
@@ -68,7 +71,10 @@ def get_order(
 ):
     statement = (
         select(Order)
-        .options(selectinload(Order.items))
+        .options(
+            selectinload(Order.items).selectinload(OrderItem.product),
+            selectinload(Order.promotion_usage).selectinload(PromotionUsage.promotion),
+        )
         .where(Order.id == order_id)
     )
 
@@ -314,7 +320,10 @@ def create_order(
     try:
         statement = (
             select(Order)
-            .options(selectinload(Order.items))
+            .options(
+                selectinload(Order.items).selectinload(OrderItem.product),
+                selectinload(Order.promotion_usage).selectinload(PromotionUsage.promotion),
+            )
             .where(Order.id == new_order.id)
         )
 

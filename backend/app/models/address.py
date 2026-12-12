@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, ForeignKey, Identity, String, Text
+from sqlalchemy import BigInteger, Boolean, ForeignKey, Identity, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -16,6 +16,13 @@ class Address(Base):
     user_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("users.id"),
+        nullable=False,
+    )
+
+    is_default: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default="false",
         nullable=False,
     )
 
