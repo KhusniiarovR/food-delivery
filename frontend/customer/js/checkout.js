@@ -4,9 +4,7 @@
 ============================== */
 
 const CART_STORAGE_KEY = "food-house-cart";
-const ORDERS_STORAGE_KEY = "food-house-orders";
 const ADDRESSES_STORAGE_KEY = "food-house-addresses";
-const PROMOTION_USAGE_STORAGE_KEY = "food-house-promotion-usages";
 
 /* ==============================
    DOM Elements
@@ -53,47 +51,6 @@ function getAvailablePromotions() {
 
 
 /* ==============================
-   Promotion Usage
-============================== */
-
-function loadPromotionUsages() {
-    try {
-        const savedUsages = localStorage.getItem(
-            PROMOTION_USAGE_STORAGE_KEY
-        );
-
-        if (!savedUsages) {
-            return {};
-        }
-
-        const usages = JSON.parse(savedUsages);
-
-        return (
-            typeof usages === "object" &&
-            usages !== null &&
-            !Array.isArray(usages)
-        ) ? usages : {};
-
-    } catch (error) {
-        console.error("Failed to load promotion usages:", error);
-        return {};
-    }
-}
-
-
-function savePromotionUsage(code) {
-    const usages = loadPromotionUsages();
-
-    usages[code] = (usages[code] || 0) + 1;
-
-    localStorage.setItem(
-        PROMOTION_USAGE_STORAGE_KEY,
-        JSON.stringify(usages)
-    );
-}
-
-
-/* ==============================
    Validate Promotion
 ============================== */
 
@@ -136,22 +93,6 @@ function validatePromotion(code, subtotal) {
         return {
             valid: false,
             message: `Minimum order amount is ${formatCheckoutPrice(promotion.minOrderAmount)}.`
-        };
-    }
-
-    const localUsages = loadPromotionUsages()[promotion.code] || 0;
-
-    // WELCOME10 already has one usage in the database.
-    const existingUsages = promotion.code === "WELCOME10" ? 1 : 0;
-    const totalUsages = existingUsages + localUsages;
-
-    if (
-        promotion.usageLimit !== null &&
-        totalUsages >= promotion.usageLimit
-    ) {
-        return {
-            valid: false,
-            message: "This promo code has reached its usage limit."
         };
     }
 
@@ -247,20 +188,16 @@ function escapeCheckoutHTML(value) {
    Load Saved Addresses
 ============================== */
 
-function loadSavedAddresses() {
+let savedAddresses = [];
+
+async function loadSavedAddresses() {
     try {
-        const savedAddresses = localStorage.getItem(ADDRESSES_STORAGE_KEY);
-
-        if (!savedAddresses) {
-            return [];
-        }
-
-        const addresses = JSON.parse(savedAddresses);
-
-        return Array.isArray(addresses) ? addresses : [];
+        savedAddresses = await API.request("/addresses/");
+        return savedAddresses;
 
     } catch (error) {
         console.error("Failed to load saved addresses:", error);
+        savedAddresses = [];
         return [];
     }
 }
@@ -270,8 +207,8 @@ function loadSavedAddresses() {
    Render Saved Addresses
 ============================== */
 
-function renderSavedAddresses() {
-    const addresses = loadSavedAddresses();
+async function renderSavedAddresses() {
+    const addresses = await loadSavedAddresses();
 
     if (addresses.length === 0) {
         savedAddressGroup.hidden = true;
@@ -290,12 +227,14 @@ function renderSavedAddresses() {
                 ${address.apartment
                     ? `, Apt. ${escapeCheckoutHTML(address.apartment)}`
                     : ""}
-                ${address.isDefault ? " (Default)" : ""}
+                ${address.is_default ? " (Default)" : ""}
             </option>
         `).join("")}
     `;
 
-    const defaultAddress = addresses.find(address => address.isDefault);
+    const defaultAddress = addresses.find(
+        address => address.is_default
+    );
 
     if (defaultAddress) {
         savedAddressSelect.value = String(defaultAddress.id);
@@ -313,7 +252,7 @@ function fillDeliveryAddress(address) {
     deliveryStreet.value = address.street || "";
     deliveryBuilding.value = address.building || "";
     deliveryApartment.value = address.apartment || "";
-    deliveryInstructions.value = address.instructions || "";
+    deliveryInstructions.value = address.comment || "";
 }
 
 
@@ -330,13 +269,10 @@ function handleSavedAddressChange() {
         deliveryBuilding.value = "";
         deliveryApartment.value = "";
         deliveryInstructions.value = "";
-
         return;
     }
 
-    const addresses = loadSavedAddresses();
-
-    const selectedAddress = addresses.find(
+    const selectedAddress = savedAddresses.find(
         address => String(address.id) === selectedAddressId
     );
 
@@ -464,73 +400,30 @@ function calculateCheckoutTotal(cart) {
 
 
 /* ==============================
-   Save Order
+   Create Order
 ============================== */
 
-function saveOrder(cart, delivery) {
-    const items = Object.entries(cart).map(
-        ([productId, quantity]) => {
-            const product = Menu.getProductById(Number(productId));
+async function createOrder(cart, delivery) {
+    const orderData = {
+        delivery_city: delivery.city,
+        delivery_street: delivery.street,
+        delivery_building: delivery.building,
+        delivery_apartment: delivery.apartment || null,
+        delivery_comment: delivery.instructions || null,
+        payment_method: delivery.paymentMethod,
+        promotion_code: appliedPromotion
+            ? appliedPromotion.code
+            : null,
+        items: Object.entries(cart).map(([productId, quantity]) => ({
+            product_id: Number(productId),
+            quantity
+        }))
+    };
 
-            return {
-                productId: product.id,
-                name: product.name,
-                price: product.price,
-                quantity,
-                subtotal: product.price * quantity
-            };
-        }
-    );
-
-	const subtotal = calculateCheckoutTotal(cart);
-
-	const discount = appliedPromotion
-	    ? appliedPromotion.discount
-	    : 0;
-
-	const order = {
-	    id: Date.now(),
-	    createdAt: new Date().toISOString(),
-	    status: "pending",
-	    items,
-	    subtotal,
-	    discount,
-	    total: subtotal - discount,
-
-	    promotion: appliedPromotion
-		? {
-		    code: appliedPromotion.code,
-		    discountType: appliedPromotion.promotion.discountType,
-		    discountValue: appliedPromotion.promotion.discountValue
-		}
-		: null,
-
-	    delivery
-	};
-
-    const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
-    let orders = [];
-
-    if (savedOrders) {
-        try {
-            const parsedOrders = JSON.parse(savedOrders);
-
-            if (Array.isArray(parsedOrders)) {
-                orders = parsedOrders;
-            }
-        } catch (error) {
-            console.error("Failed to load previous orders:", error);
-        }
-    }
-
-    orders.unshift(order);
-
-    localStorage.setItem(
-        ORDERS_STORAGE_KEY,
-        JSON.stringify(orders)
-    );
-
-    return order;
+    return API.request("/orders/", {
+        method: "POST",
+        body: orderData
+    });
 }
 
 
@@ -638,44 +531,42 @@ function initCheckoutEvents() {
         handleSavedAddressChange
     );
 
-    checkoutForm.addEventListener("submit", event => {
-        event.preventDefault();
+	checkoutForm.addEventListener("submit", async event => {
+	    event.preventDefault();
 
-        const delivery = getDeliveryInformation();
+	    const delivery = getDeliveryInformation();
 
-        if (!validateCheckoutForm(delivery)) {
-            return;
-        }
+	    if (!validateCheckoutForm(delivery)) {
+		return;
+	    }
 
-        const cart = loadCheckoutCart();
+	    const cart = loadCheckoutCart();
 
-        if (Object.keys(cart).length === 0) {
-            alert("Your cart is empty.");
-            return;
-        }
+	    if (Object.keys(cart).length === 0) {
+		alert("Your cart is empty.");
+		return;
+	    }
 
-        try {
-		const order = saveOrder(cart, delivery);
+	    try {
+		placeOrderButton.disabled = true;
 
-		// Save promotion usage after successfully creating the order
-		if (appliedPromotion) {
-		    savePromotionUsage(appliedPromotion.code);
-		}
+		const order = await createOrder(cart, delivery);
 
-		// Clear cart after successfully saving the order
 		localStorage.removeItem(CART_STORAGE_KEY);
 
-            console.log("Created order:", order);
+		console.log("Created order:", order);
+		alert(`Your order #${order.id} has been placed successfully!`);
 
-            alert(`Your order #${order.id} has been placed successfully!`);
+		renderCheckoutItems();
 
-            renderCheckoutItems();
+	    } catch (error) {
+		console.error("Failed to place order:", error);
+		alert(error.message || "Failed to place your order. Please try again.");
 
-        } catch (error) {
-            console.error("Failed to place order:", error);
-            alert("Failed to place your order. Please try again.");
-        }
-    });
+	    } finally {
+		placeOrderButton.disabled = false;
+	    }
+	});
 }
 
 
@@ -683,10 +574,10 @@ function initCheckoutEvents() {
    Initialize Checkout
 ============================== */
 
-function initCheckout() {
+async function initCheckout() {
     renderCheckoutItems();
-    renderSavedAddresses();
     initCheckoutEvents();
+    await renderSavedAddresses();
 }
 
 document.addEventListener("DOMContentLoaded", initCheckout);
