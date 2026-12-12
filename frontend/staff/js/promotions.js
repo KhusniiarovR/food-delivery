@@ -34,7 +34,7 @@ const promotionUsageLimitInput = document.getElementById("promotion-usage-limit"
    Promotions State
 ============================== */
 
-let allPromotions = Promotions.getAll();
+let allPromotions = [];
 
 let searchQuery = "";
 let selectedStatus = "all";
@@ -58,6 +58,32 @@ function escapePromotionHTML(value) {
 
         return entities[character];
     });
+}
+
+function mapApiPromotion(promotion) {
+    return {
+        id: Number(promotion.id),
+        code: promotion.code,
+        description: promotion.description || "",
+        discountType: promotion.discount_type,
+        discountValue: Number(promotion.discount_value),
+        minOrderAmount: Number(promotion.min_order_amount),
+        startsAt: promotion.starts_at,
+        expiresAt: promotion.expires_at,
+        usageLimit: promotion.usage_limit,
+        isActive: promotion.is_active
+    };
+}
+
+async function loadPromotionsPage() {
+    try {
+        const apiPromotions = await API.request("/promotions/");
+        allPromotions = apiPromotions.map(mapApiPromotion);
+        renderPromotions();
+    } catch (error) {
+        console.error("Failed to load promotions:", error);
+        alert("Failed to load promotions. Please try again.");
+    }
 }
 
 function formatPromotionAmount(amount) {
@@ -143,7 +169,7 @@ function toDateTimeLocal(date) {
    Promotion Form
 ============================== */
 
-function handlePromotionFormSubmit(event) {
+async function handlePromotionFormSubmit(event) {
     event.preventDefault();
 
     const code = promotionCodeInput.value.trim().toUpperCase();
@@ -213,46 +239,45 @@ function handlePromotionFormSubmit(event) {
         return;
     }
 
-    if (editingPromotionId !== null) {
-        // Update existing promotion
-        allPromotions = allPromotions.map(promotion => {
-            if (promotion.id !== editingPromotionId) {
-                return promotion;
-            }
+	const promotionData = {
+	    code,
+	    description: description || null,
+	    discount_type: discountType,
+	    discount_value: discountValue,
+	    min_order_amount: minOrderAmount,
+	    starts_at: startsAt,
+	    expires_at: expiresAt,
+	    usage_limit: usageLimit
+	};
 
-            return {
-                ...promotion,
-                code,
-                description,
-                discountType,
-                discountValue,
-                minOrderAmount,
-                startsAt,
-                expiresAt,
-                usageLimit
-            };
-        });
-    } else {
-        // Create new promotion
-        const newId = allPromotions.length > 0
-            ? Math.max(...allPromotions.map(promotion => promotion.id)) + 1
-            : 1;
+	try {
+	    if (editingPromotionId !== null) {
+		const updatedPromotion = await API.request(
+		    `/promotions/${editingPromotionId}`,
+		    {
+			method: "PATCH",
+			body: promotionData
+		    }
+		);
 
-        allPromotions.push({
-            id: newId,
-            code,
-            description,
-            discountType,
-            discountValue,
-            minOrderAmount,
-            startsAt,
-            expiresAt,
-            usageLimit,
-            isActive: true
-        });
-    }
+		allPromotions = allPromotions.map(promotion =>
+		    promotion.id === editingPromotionId
+			? mapApiPromotion(updatedPromotion)
+			: promotion
+		);
+	    } else {
+		const createdPromotion = await API.request("/promotions/", {
+		    method: "POST",
+		    body: promotionData
+		});
 
-    Promotions.saveAll(allPromotions);
+		allPromotions.push(mapApiPromotion(createdPromotion));
+	    }
+	} catch (error) {
+	    console.error("Failed to save promotion:", error);
+	    alert(error.message || "Failed to save promotion.");
+	    return;
+	}
 
     renderPromotions();
     closePromotionModal();
@@ -422,7 +447,7 @@ function initPromotionEvents() {
     promotionForm.addEventListener("submit", handlePromotionFormSubmit);
 
     // Edit and toggle promotions
-    promotionsList.addEventListener("click", event => {
+    promotionsList.addEventListener("click", async event => {
         const button = event.target.closest("button[data-action]");
 
         if (!button) return;
@@ -441,19 +466,34 @@ function initPromotionEvents() {
         }
 
         if (action === "toggle") {
-            allPromotions = allPromotions.map(promotion => {
-                if (promotion.id !== promotionId) {
-                    return promotion;
-                }
+            const promotion = allPromotions.find(
+                item => item.id === promotionId
+            );
 
-                return {
-                    ...promotion,
-                    isActive: promotion.isActive === false
-                };
-            });
+            if (!promotion) return;
 
-            Promotions.saveAll(allPromotions);
-            renderPromotions();
+            try {
+                const updatedPromotion = await API.request(
+                    `/promotions/${promotionId}`,
+                    {
+                        method: "PATCH",
+                        body: {
+                            is_active: promotion.isActive === false
+                        }
+                    }
+                );
+
+                allPromotions = allPromotions.map(item =>
+                    item.id === promotionId
+                        ? mapApiPromotion(updatedPromotion)
+                        : item
+                );
+
+                renderPromotions();
+            } catch (error) {
+                console.error("Failed to update promotion status:", error);
+                alert(error.message || "Failed to update promotion status.");
+            }
         }
     });
 }
@@ -464,8 +504,8 @@ function initPromotionEvents() {
 ============================== */
 
 function initPromotionsPage() {
-    renderPromotions();
     initPromotionEvents();
+    loadPromotionsPage();
 }
 
 initPromotionsPage();
