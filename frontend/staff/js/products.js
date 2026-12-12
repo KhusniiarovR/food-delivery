@@ -30,8 +30,8 @@ const productIconInput = document.getElementById("product-icon");
    Products State
 ============================== */
 
-let allProducts = Menu.getProducts();
-let allCategories = Menu.getCategories();
+let allProducts = [];
+let allCategories = [];
 
 let searchQuery = "";
 let selectedCategory = "all";
@@ -67,6 +67,55 @@ function getCategoryName(categoryId) {
     );
 
     return category ? category.name : "Unknown category";
+}
+
+
+function mapApiCategory(category) {
+    return {
+        id: Number(category.id),
+        name: category.name,
+        isAvailable: category.is_active
+    };
+}
+
+function mapApiProduct(product) {
+    return {
+        id: Number(product.id),
+        categoryId: Number(product.category_id),
+        name: product.name,
+        description: product.description || "",
+        price: Number(product.price),
+        icon: "🍽",
+        imageUrl: product.image_url,
+        isAvailable: product.is_available
+    };
+}
+
+
+async function loadProductsPage() {
+    try {
+        const [apiCategories, apiProducts] = await Promise.all([
+            API.request("/categories/"),
+            API.request("/products/")
+        ]);
+
+        allCategories = apiCategories.map(mapApiCategory);
+        allProducts = apiProducts.map(mapApiProduct);
+
+        populateCategoryFilter();
+        populateProductCategorySelect();
+        renderProducts();
+
+    } catch (error) {
+        console.error("Failed to load products:", error);
+
+        productsList.innerHTML = "";
+        productsEmpty.hidden = false;
+        productsEmpty.querySelector("h3").textContent =
+            "Failed to load products";
+        productsEmpty.querySelector("p").textContent =
+            "Please refresh the page and try again.";
+    }
 }
 
 
@@ -113,7 +162,7 @@ function closeProductModal() {
 }
 
 
-function handleProductFormSubmit(event) {
+async function handleProductFormSubmit(event) {
     event.preventDefault();
 
     const name = productNameInput.value.trim();
@@ -138,45 +187,48 @@ function handleProductFormSubmit(event) {
         return;
     }
 
-    if (editingProductId !== null) {
-        // Update existing product
-        allProducts = allProducts.map(product => {
-            if (product.id !== editingProductId) {
-                return product;
-            }
+	try {
+	    const productData = {
+		name,
+		description,
+		category_id: categoryId,
+		price
+	    };
 
-            return {
-                ...product,
-                name,
-                description,
-                categoryId,
-                price,
-                icon
-            };
-        });
-    } else {
-        // Create new product
-        const newId = allProducts.length > 0
-            ? Math.max(...allProducts.map(product => product.id)) + 1
-            : 1;
+	    if (editingProductId !== null) {
+		const updatedProduct = await API.request(
+		    `/products/${editingProductId}`,
+		    {
+			method: "PATCH",
+			body: productData
+		    }
+		);
 
-        const newProduct = {
-            id: newId,
-            name,
-            description,
-            categoryId,
-            price,
-            icon,
-            isAvailable: true
-        };
+		allProducts = allProducts.map(product =>
+		    product.id === editingProductId
+			? mapApiProduct(updatedProduct)
+			: product
+		);
 
-        allProducts.push(newProduct);
-    }
+	    } else {
+		const createdProduct = await API.request(
+		    "/products/",
+		    {
+			method: "POST",
+			body: productData
+		    }
+		);
 
-    Menu.saveProducts(allProducts);
+		allProducts.push(mapApiProduct(createdProduct));
+	    }
 
-    renderProducts();
-    closeProductModal();
+	    renderProducts();
+	    closeProductModal();
+
+	} catch (error) {
+	    console.error("Failed to save product:", error);
+	    alert(error.message || "Failed to save product.");
+	}
 }
 
 
@@ -369,26 +421,44 @@ function initProductEvents() {
 	    openProductModal(product);
 	});
 
-	productsList.addEventListener("click", event => {
+	productsList.addEventListener("click", async event => {
 	    const button = event.target.closest("button[data-action='toggle']");
 
 	    if (!button) return;
 
 	    const productId = Number(button.dataset.productId);
 
-	    allProducts = allProducts.map(product => {
-		if (product.id !== productId) {
-		    return product;
-		}
+	    const product = allProducts.find(
+		item => item.id === productId
+	    );
 
-		return {
-		    ...product,
-		    isAvailable: product.isAvailable === false
-		};
-	    });
+	    if (!product) return;
 
-	    Menu.saveProducts(allProducts);
-	    renderProducts();
+	    const newAvailability = !product.isAvailable;
+
+	    try {
+		const updatedProduct = await API.request(
+		    `/products/${productId}`,
+		    {
+			method: "PATCH",
+			body: {
+			    is_available: newAvailability
+			}
+		    }
+		);
+
+		allProducts = allProducts.map(item =>
+		    item.id === productId
+			? mapApiProduct(updatedProduct)
+			: item
+		);
+
+		renderProducts();
+
+	    } catch (error) {
+		console.error("Failed to update product availability:", error);
+		alert(error.message || "Failed to update product availability.");
+	    }
 	});
 }
 
@@ -398,9 +468,8 @@ function initProductEvents() {
 ============================== */
 
 function initProductsPage() {
-    populateCategoryFilter();
-    renderProducts();
     initProductEvents();
+    loadProductsPage();
 }
 
 initProductsPage();

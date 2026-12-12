@@ -10,7 +10,7 @@ from app.db.session import get_db
 from app.models.category import Category
 from app.schemas.category import CategoryCreate, CategoryUpdate, CategoryResponse
 
-from app.core.dependencies import get_current_user, require_roles
+from app.core.dependencies import get_current_user, get_optional_current_user, require_roles
 from app.models.user import User
 
 
@@ -23,18 +23,21 @@ router = APIRouter(
 @router.get("/", response_model=list[CategoryResponse])
 def get_categories(
     active_only: bool | None = None,
+    current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ):
     statement = select(Category)
 
-    statement = statement.where(Category.is_active == True)
+    if current_user is None or current_user.role == "customer":
+        statement = statement.where(Category.is_active == True)
+    elif active_only is not None:
+        statement = statement.where(Category.is_active == active_only)
 
     statement = statement.order_by(Category.display_order)
 
     categories = db.scalars(statement).all()
 
     return categories
-
 
 @router.get("/{category_id}", response_model=CategoryResponse)
 def get_category(

@@ -14,7 +14,7 @@ from app.schemas.product import (
 
 from app.models.order_item import OrderItem
 
-from app.core.dependencies import get_current_user, require_roles
+from app.core.dependencies import get_current_user, get_optional_current_user, require_roles
 from app.models.user import User
 
 
@@ -28,6 +28,7 @@ router = APIRouter(
 def get_products(
     category_id: int | None = None,
     is_available: bool | None = None,
+    current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ):
     query = select(Product)
@@ -35,13 +36,14 @@ def get_products(
     if category_id is not None:
         query = query.where(Product.category_id == category_id)
 
-    query = query.where(Product.is_available == True)
+    if current_user is None or current_user.role == "customer":
+        query = query.where(Product.is_available == True)
+    elif is_available is not None:
+        query = query.where(Product.is_available == is_available)
 
     query = query.order_by(Product.id)
 
-    result = db.scalars(query).all()
-
-    return result
+    return db.scalars(query).all()
 
 
 @router.get("/{product_id}", response_model=ProductResponse)
