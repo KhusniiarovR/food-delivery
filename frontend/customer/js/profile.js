@@ -3,7 +3,7 @@
 ============================== */
 
 let profileOrdersData = [];
-const REVIEWS_STORAGE_KEY = "food-house-reviews";
+let profileReviewsData = [];
 
 /* ==============================
    DOM Elements
@@ -79,41 +79,6 @@ function formatOrderDate(dateString) {
 async function loadProfileOrders() {
     profileOrdersData = await API.request("/orders/");
     return profileOrdersData;
-}
-
-
-/* ==============================
-   Load Reviews
-============================== */
-
-function loadProfileReviews() {
-    try {
-        const savedReviews = localStorage.getItem(REVIEWS_STORAGE_KEY);
-
-        if (!savedReviews) {
-            return [];
-        }
-
-        const reviews = JSON.parse(savedReviews);
-
-        return Array.isArray(reviews) ? reviews : [];
-
-    } catch (error) {
-        console.error("Failed to load reviews:", error);
-        return [];
-    }
-}
-
-
-/* ==============================
-   Save Reviews
-============================== */
-
-function saveProfileReviews(reviews) {
-    localStorage.setItem(
-        REVIEWS_STORAGE_KEY,
-        JSON.stringify(reviews)
-    );
 }
 
 
@@ -389,8 +354,15 @@ async function renderProfileOrders() {
         return;
     }
 
+    try {
+        profileReviewsData = await API.request("/reviews/");
+    } catch (error) {
+        console.error("Failed to load profile reviews:", error);
+        alert("Failed to load reviews. Please try again.");
+        return;
+    }
 
-    const reviews = loadProfileReviews();
+    const reviews = profileReviewsData;
 
     profileOrders.classList.add("profile-orders");
 
@@ -688,7 +660,7 @@ async function initProfile() {
         }
     });
 
-	profileOrders.addEventListener("click", event => {
+	profileOrders.addEventListener("click", async event => {
 	    const button = event.target.closest("button[data-action]");
 
 	    if (!button) {
@@ -724,30 +696,25 @@ async function initProfile() {
 			return;
 		    }
 
-		    const reviews = loadProfileReviews();
+			try {
+			    await API.request(`/reviews/${button.dataset.reviewId}`, {
+				method: "DELETE"
+			    });
 
-		    const updatedReviews = reviews.filter(
-			item => String(item.id) !== String(button.dataset.reviewId)
-		    );
-
-		    try {
-			saveProfileReviews(updatedReviews);
-			renderProfileOrders();
-		    } catch (error) {
-			console.error("Failed to delete review:", error);
-			alert("Failed to delete the review. Please try again.");
-		    }
+			    await renderProfileOrders();
+			} catch (error) {
+			    console.error("Failed to delete review:", error);
+			    alert(error.message || "Failed to delete the review. Please try again.");
+			}
 		}
 
 		if (action === "edit-review") {
 		    const orderId = button.dataset.orderId;
 		    const reviewId = button.dataset.reviewId;
 
-		    const reviews = loadProfileReviews();
-
-		    const review = reviews.find(
-			item => String(item.id) === String(reviewId)
-		    );
+			const review = profileReviewsData.find(
+			    item => String(item.id) === String(reviewId)
+			);
 
 		    if (!review) {
 			alert("Review not found.");
@@ -784,7 +751,7 @@ async function initProfile() {
 		}
 	});
 
-	profileOrders.addEventListener("submit", event => {
+	profileOrders.addEventListener("submit", async event => {
 	    const form = event.target.closest("form[data-order-id]");
 
 	    if (!form) {
@@ -811,57 +778,35 @@ async function initProfile() {
 		return;
 	    }
 
-	    const reviews = loadProfileReviews();
-
 		const editingReviewId = form.dataset.reviewId;
 
-		const existingReview = reviews.find(
-		    item => String(item.order_id) === String(orderId)
-		);
+		try {
+			if (editingReviewId) {
+			    await API.request(`/reviews/${editingReviewId}`, {
+				method: "PATCH",
+				body: {
+				    rating: rating,
+				    comment: comment || null
+				}
+			    });
+			} else {
+			    await API.request(`/reviews/?order_id=${orderId}`, {
+				method: "POST",
+				body: {
+				    rating: rating,
+				    comment: comment || null
+				}
+			    });
+			}
 
-		if (
-		    existingReview &&
-		    String(existingReview.id) !== String(editingReviewId)
-		) {
-		    alert("You have already reviewed this order.");
-		    return;
+		    delete form.dataset.reviewId;
+
+		    await renderProfileOrders();
+
+		} catch (error) {
+		    console.error("Failed to save review:", error);
+		    alert(error.message || "Failed to save your review. Please try again.");
 		}
-
-		if (editingReviewId) {
-		    const reviewIndex = reviews.findIndex(
-			item => String(item.id) === String(editingReviewId)
-		    );
-
-		    if (reviewIndex === -1) {
-			alert("Review not found.");
-			return;
-		    }
-
-		    reviews[reviewIndex] = {
-			...reviews[reviewIndex],
-			rating: rating,
-			comment: comment || null
-		    };
-
-		} else {
-		    const review = {
-			id: Date.now(),
-			order_id: orderId,
-			rating: rating,
-			comment: comment || null,
-			created_at: new Date().toISOString()
-		    };
-
-		    reviews.push(review);
-		}
-
-	    try {
-		saveProfileReviews(reviews);
-		renderProfileOrders();
-	    } catch (error) {
-		console.error("Failed to save review:", error);
-		alert("Failed to save your review. Please try again.");
-	    }
 	});
 }
 
