@@ -182,8 +182,8 @@ async function handleProductFormSubmit(event) {
     }
 
     // Validate price
-    if (!Number.isFinite(price) || price <= 0) {
-        alert("Price must be greater than zero.");
+    if (!Number.isFinite(price) || price < 0) {
+	alert("Price cannot be negative.");
         return;
     }
 

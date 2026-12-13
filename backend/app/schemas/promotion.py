@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 DiscountType = Literal["percentage", "fixed"]
 
@@ -30,6 +30,10 @@ class PromotionCreate(BaseModel):
 
     usage_limit: int | None = Field(default=None, gt=0)
 
+    @field_validator("code")
+    @classmethod
+    def normalize_code(cls, value: str) -> str:
+        return value.strip().upper()
 
     @model_validator(mode="after")
     def validate_discount_value(self):
@@ -71,6 +75,14 @@ class PromotionUpdate(BaseModel):
 
     usage_limit: int | None = Field(default=None, gt=0)
     is_active: bool | None = None
+
+    @field_validator("code")
+    @classmethod
+    def normalize_code(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+
+        return value.strip().upper()
 
     @model_validator(mode="after")
     def validate_discount_value(self):

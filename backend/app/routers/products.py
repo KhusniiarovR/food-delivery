@@ -87,6 +87,12 @@ def create_product(
             detail="Category not found",
         )
 
+    if not category.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot assign product to an inactive category",
+        )
+
     product = Product(**product_data.model_dump())
 
     db.add(product)
@@ -154,6 +160,12 @@ def update_product(
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Category not found",
+            )
+
+        if not category.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot assign product to an inactive category",
             )
 
     for field, value in update_data.items():

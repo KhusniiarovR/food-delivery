@@ -29,8 +29,17 @@ def get_reviews(
 ):
     statement = (
         select(Review)
+        .join(Order, Review.order_id == Order.id)
         .order_by(Review.created_at.desc())
     )
+
+    if current_user.role == "customer":
+        statement = statement.where(Order.user_id == current_user.id)
+    elif current_user.role not in ("staff", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not enough permissions",
+        )
 
     reviews = db.scalars(statement).all()
 
@@ -43,7 +52,21 @@ def get_review(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    review = db.get(Review, review_id)
+    statement = (
+        select(Review)
+        .join(Order, Review.order_id == Order.id)
+        .where(Review.id == review_id)
+    )
+
+    if current_user.role == "customer":
+        statement = statement.where(Order.user_id == current_user.id)
+    elif current_user.role not in ("staff", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not enough permissions",
+        )
+
+    review = db.scalar(statement)
 
     if review is None:
         raise HTTPException(

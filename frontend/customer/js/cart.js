@@ -58,9 +58,11 @@ function loadCart() {
 
         // Restore only valid products and quantities
         for (const [productId, quantity] of Object.entries(parsedCart)) {
-            const productExists = products.some(
-                product => product.id === Number(productId)
-            );
+		const productExists = products.some(
+		    product =>
+			product.id === Number(productId) &&
+			product.isAvailable
+		);
 
             if (
                 productExists &&
@@ -239,11 +241,11 @@ function renderCartItems() {
 ============================== */
 
 function addToCart(productId) {
-    const productExists = products.some(
-        product => product.id === productId
+    const product = products.find(
+        item => item.id === productId
     );
 
-    if (!productExists) {
+    if (!product || !product.isAvailable) {
         return;
     }
 
@@ -283,7 +285,11 @@ function closeCart() {
 ============================== */
 
 function increaseQuantity(productId) {
-    if (!cart[productId]) {
+    const product = products.find(
+        item => item.id === Number(productId)
+    );
+
+    if (!cart[productId] || !product || !product.isAvailable) {
         return;
     }
 

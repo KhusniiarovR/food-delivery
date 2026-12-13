@@ -181,8 +181,6 @@ def delete_address(
         if next_address is not None:
             next_address.is_default = True
 
-    db.delete(address)
-
     try:
         db.commit()
     except SQLAlchemyError:

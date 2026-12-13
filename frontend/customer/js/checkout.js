@@ -45,8 +45,27 @@ let appliedPromotion = null;
    Promotions
 ============================== */
 
+let availablePromotions = [];
+
+async function loadAvailablePromotions() {
+    const promotions = await API.request("/promotions/");
+
+    availablePromotions = promotions.map(promotion => ({
+        id: promotion.id,
+        code: promotion.code,
+        description: promotion.description,
+        discountType: promotion.discount_type,
+        discountValue: Number(promotion.discount_value),
+        minOrderAmount: Number(promotion.min_order_amount),
+        startsAt: promotion.starts_at,
+        expiresAt: promotion.expires_at,
+        usageLimit: promotion.usage_limit,
+        isActive: promotion.is_active
+    }));
+}
+
 function getAvailablePromotions() {
-    return Promotions.getAll();
+    return availablePromotions;
 }
 
 
@@ -363,6 +382,7 @@ function loadCheckoutCart() {
 
             if (
                 product &&
+		product.isAvailable &&
                 Number.isInteger(quantity) &&
                 quantity > 0
             ) {
@@ -404,6 +424,14 @@ function calculateCheckoutTotal(cart) {
 ============================== */
 
 async function createOrder(cart, delivery) {
+    for (const productId of Object.keys(cart)) {
+        const product = Menu.getProductById(productId);
+
+        if (!product || !product.isAvailable) {
+            throw new Error("Your cart contains unavailable products. Please return to the menu.");
+        }
+    }
+
     const orderData = {
         delivery_city: delivery.city,
         delivery_street: delivery.street,
@@ -577,10 +605,11 @@ function initCheckoutEvents() {
 
 async function initCheckout() {
     try {
-        const [apiCategories, apiProducts] = await Promise.all([
-            API.request("/categories/"),
-            API.request("/products/")
-        ]);
+	const [apiCategories, apiProducts] = await Promise.all([
+	    API.request("/categories/"),
+	    API.request("/products/"),
+	    loadAvailablePromotions()
+	]);
 
         const categories = apiCategories.map(category => ({
             id: Number(category.id),

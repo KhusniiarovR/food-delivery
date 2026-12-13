@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import AliasPath, BaseModel, ConfigDict, Field, computed_field
+from pydantic import AliasPath, BaseModel, ConfigDict, Field, field_validator, computed_field
 
 
 class OrderCreate(BaseModel):
@@ -24,6 +24,14 @@ class OrderCreate(BaseModel):
     )
 
     items: list["OrderItemCreate"] = Field(min_length=1)
+
+    @field_validator("promotion_code")
+    @classmethod
+    def normalize_promotion_code(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+
+        return value.strip().upper()
 
 
 class OrderItemCreate(BaseModel):
