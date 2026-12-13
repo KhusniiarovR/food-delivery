@@ -176,9 +176,18 @@ function renderCartItems() {
             return `
                 <article class="cart-item">
 
-                    <div class="cart-item__image">
-                        ${escapeHTML(product.icon)}
-                    </div>
+			<div class="cart-item__image">
+			    ${
+				product.imageUrl
+				    ? `<img
+					src="${escapeHTML(product.imageUrl)}"
+					alt="${escapeHTML(product.name)}"
+					loading="lazy"
+					onerror="this.remove(); this.parentElement.textContent = '🍽';"
+				    >`
+				    : escapeHTML(product.icon)
+			    }
+			</div>
 
                     <div class="cart-item__info">
 

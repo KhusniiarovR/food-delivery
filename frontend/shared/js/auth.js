@@ -20,16 +20,6 @@ const Auth = {
         }
     },
 
-    async isAuthenticated() {
-        return (await this.getCurrentUser()) !== null;
-    },
-
-    async hasRole(...roles) {
-        const user = await this.getCurrentUser();
-
-        return user !== null && roles.includes(user.role);
-    },
-
     async register(userData) {
         return API.request("/auth/register", {
             method: "POST",

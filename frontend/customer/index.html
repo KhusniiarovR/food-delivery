@@ -36,9 +36,20 @@
             >
         </div>
 
-        <div class="header__user">
-            <a href="login.html" id="profile-link">My Account</a>
-        </div>
+	<div class="header__user">
+	    <a href="login.html" id="profile-link" class="header__user-button">
+		<div class="header__user-info hidden" id="user-info">
+		    <div class="header__avatar" id="user-avatar">?</div>
+
+		    <div class="header__user-details">
+			<strong id="user-name"></strong>
+			<span id="user-role">Customer</span>
+		    </div>
+		</div>
+
+		<span id="login-label">Login</span>
+	    </a>
+	</div>
     </header>
 
 

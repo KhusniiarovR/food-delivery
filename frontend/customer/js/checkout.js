@@ -4,7 +4,6 @@
 ============================== */
 
 const CART_STORAGE_KEY = "food-house-cart";
-const ADDRESSES_STORAGE_KEY = "food-house-addresses";
 
 /* ==============================
    DOM Elements

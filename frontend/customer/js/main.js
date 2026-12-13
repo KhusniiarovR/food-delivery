@@ -44,20 +44,69 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
     }
 
+    const userInfo = document.getElementById("user-info");
+    const loginLabel = document.getElementById("login-label");
+
     try {
         const currentUser = await Auth.getCurrentUser();
 
+        const userAvatar = document.getElementById("user-avatar");
+        const userName = document.getElementById("user-name");
+        const userRole = document.getElementById("user-role");
+
         if (currentUser) {
+            const firstName = currentUser.first_name || "";
+            const lastName = currentUser.last_name || "";
+            const fullName = `${firstName} ${lastName}`.trim()
+                || currentUser.email;
+
+            const roles = {
+                customer: "Customer",
+                staff: "Staff",
+                admin: "Administrator"
+            };
+
+            if (userAvatar) {
+                userAvatar.textContent =
+                    firstName.charAt(0).toUpperCase()
+                    || currentUser.email?.charAt(0).toUpperCase()
+                    || "?";
+            }
+
+            if (userName) {
+                userName.textContent = fullName;
+            }
+
+            if (userRole) {
+                userRole.textContent =
+                    roles[currentUser.role] || currentUser.role;
+            }
+
+            userInfo?.classList.remove("hidden");
+
             profileLink.href = "profile.html";
-            profileLink.textContent = "My Account";
+
+            if (loginLabel) {
+                loginLabel.classList.add("hidden");
+            }
         } else {
             profileLink.href = "login.html";
-            profileLink.textContent = "Login";
+
+            userInfo?.classList.add("hidden");
+
+            if (loginLabel) {
+                loginLabel.classList.remove("hidden");
+            }
         }
     } catch (error) {
         console.error("Failed to load current user:", error);
 
         profileLink.href = "login.html";
-        profileLink.textContent = "Login";
+
+	userInfo?.classList.add("hidden");
+
+	if (loginLabel) {
+            loginLabel.classList.remove("hidden");
+	}
     }
 });

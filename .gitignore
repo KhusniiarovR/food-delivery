@@ -23,3 +23,6 @@ venv/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Original product images
+frontend/customer/assets/products-original/

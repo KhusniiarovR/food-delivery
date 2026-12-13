@@ -1,11 +1,3 @@
-
-/* ==============================
-   Orders Configuration
-============================== */
-
-const ORDERS_STORAGE_KEY = "food-house-orders";
-
-
 /* ==============================
    Order Status Transitions
 ============================== */

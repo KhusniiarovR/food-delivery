@@ -95,24 +95,11 @@ async function loadProfileAddresses() {
    Render Profile Information
 ============================== */
 
-async function renderProfileInformation() {
-    try {
-        const profile = await Auth.getCurrentUser();
-
-        if (!profile) {
-            window.location.href = "login.html";
-            return;
-        }
-
-        profileFirstName.value = profile.first_name || "";
-        profileLastName.value = profile.last_name || "";
-        profileEmail.value = profile.email || "";
-        profilePhone.value = profile.phone || "";
-
-    } catch (error) {
-        console.error("Failed to load profile information:", error);
-        alert("Failed to load personal information. Please try again.");
-    }
+function renderProfileInformation(profile) {
+    profileFirstName.value = profile.first_name || "";
+    profileLastName.value = profile.last_name || "";
+    profileEmail.value = profile.email || "";
+    profilePhone.value = profile.phone || "";
 }
 
 
@@ -629,7 +616,7 @@ async function initProfile() {
         window.location.href = "index.html";
     });
 
-    renderProfileInformation();
+    renderProfileInformation(currentUser);
     await renderProfileOrders();
     await renderProfileAddresses();
 

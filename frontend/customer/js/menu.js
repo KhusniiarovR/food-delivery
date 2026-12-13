@@ -137,9 +137,22 @@ function renderProducts() {
     productsGrid.innerHTML = filteredProducts.map(product => `
         <article class="product-card">
 
-            <div class="product-card__image product-card__image-placeholder">
-                ${escapeHTML(product.icon)}
-            </div>
+		${product.imageUrl ? `
+		    <img
+			class="product-card__image"
+			src="${escapeHTML(product.imageUrl)}"
+			alt="${escapeHTML(product.name)}"
+			loading="lazy"
+			onerror="this.replaceWith(Object.assign(document.createElement('div'), {
+			    className: 'product-card__image product-card__image-placeholder',
+			    textContent: '🍽'
+			}))"
+		    >
+		` : `
+		    <div class="product-card__image product-card__image-placeholder">
+			${escapeHTML(product.icon || "🍽")}
+		    </div>
+		`}
 
             <div class="product-card__content">
 

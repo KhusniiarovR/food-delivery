@@ -47,9 +47,73 @@
     border-color: var(--color-primary);
 }
 
-.header__user a {
+.header__user {
+    display: flex;
+    align-items: center;
+}
+
+.header__user-button {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 7px 14px;
+
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.header__user-button:hover {
+    background-color: var(--color-surface);
+    border-color: var(--color-primary);
+}
+
+.header__user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.header__user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.header__user-details strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.header__user-details span {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+}
+
+.header__user-button #login-label {
     font-size: 14px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 
@@ -199,8 +263,9 @@
 }
 
 .product-card__image {
+    display: block;
     width: 100%;
-    height: 190px;
+    aspect-ratio: 1 / 1;
 
     object-fit: cover;
     background-color: var(--color-background);
@@ -413,10 +478,6 @@
         gap: 12px;
     }
 
-    .product-card__image {
-        height: 140px;
-    }
-
     .product-card__content {
         padding: 12px;
     }
@@ -451,8 +512,7 @@
 
 
 /* ==============================
-   Temporary Product Images
-   TODO
+   Product Image Placeholder
 ============================== */
 
 .product-card__image-placeholder {
@@ -669,6 +729,14 @@
     background-color: #F3EFE8;
 
     font-size: 32px;
+}
+
+.cart-item__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
 }
 
 .cart-item__info {
