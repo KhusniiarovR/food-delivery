@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Food House Staff</title>
+
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/staff.css">
+    <link rel="stylesheet" href="../customer/css/profile.css">
+</head>
+<body>
+
+    <div class="staff-layout">
+
+        <aside class="staff-sidebar">
+            <div class="staff-sidebar__brand">
+                <h2>Food House</h2>
+                <span>Staff Panel</span>
+            </div>
+
+            <nav class="staff-nav">
+                <a href="index.html" class="staff-nav__link">Dashboard</a>
+                <a href="orders.html" class="staff-nav__link">Orders</a>
+                <a href="products.html" class="staff-nav__link">Products</a>
+                <a href="categories.html" class="staff-nav__link">Categories</a>
+                <a href="promotions.html" class="staff-nav__link">Promotions</a>
+                <a href="profile.html" class="staff-nav__link active">My Profile</a>
+            </nav>
+
+            <div class="staff-sidebar__bottom">
+                <a href="../customer/index.html" class="staff-nav__link">
+                    Back to Store
+                </a>
+            </div>
+        </aside>
+
+        <main class="staff-main">
+
+            <header class="staff-header">
+                <div>
+                    <h1>My Profile</h1>
+                    <p>Manage your personal information</p>
+                </div>
+
+		<div class="staff-header__user">
+		    <a href="profile.html" class="staff-header__user-button">
+			<div class="staff-header__user-info">
+			    <div class="staff-header__avatar">?</div>
+
+			    <div class="staff-header__user-details">
+				<strong>Loading...</strong>
+				<span>Staff</span>
+			    </div>
+			</div>
+		    </a>
+		</div>
+            </header>
+
+
+		<section class="staff-content">
+
+		    <div class="profile-layout">
+
+			<aside class="card profile-sidebar">
+			    <div class="profile-sidebar__user">
+				<div class="profile-avatar staff-profile-avatar">
+				    ?
+				</div>
+
+				<h2 id="staff-profile-name">Loading...</h2>
+				<p id="staff-profile-role">Staff</p>
+			    </div>
+
+			    <nav class="profile-nav">
+				<a href="#personal-information" class="profile-nav__link active">
+				    Personal Information
+				</a>
+			    </nav>
+			</aside>
+
+			<div class="profile-content">
+
+			    <section class="card profile-section" id="personal-information">
+
+				<div class="profile-section__header">
+				    <div>
+					<h2>Personal Information</h2>
+					<p>Manage your account details.</p>
+				    </div>
+				</div>
+
+				<form id="staff-profile-form" class="profile-form">
+
+				    <div class="profile-form__row">
+
+					<div class="profile-field">
+					    <label for="profile-first-name">First Name</label>
+					    <input
+						type="text"
+						id="profile-first-name"
+						class="input"
+						maxlength="50"
+						required
+					    >
+					</div>
+
+					<div class="profile-field">
+					    <label for="profile-last-name">Last Name</label>
+					    <input
+						type="text"
+						id="profile-last-name"
+						class="input"
+						maxlength="50"
+						required
+					    >
+					</div>
+
+				    </div>
+
+				    <div class="profile-field">
+					<label for="profile-email">Email</label>
+					<input
+					    type="email"
+					    id="profile-email"
+					    class="input"
+					    required
+					>
+				    </div>
+
+				    <div class="profile-field">
+					<label for="profile-phone">Phone</label>
+					<input
+					    type="tel"
+					    id="profile-phone"
+					    class="input"
+					    maxlength="20"
+					>
+				    </div>
+
+				    <button type="submit" class="button button--primary">
+					Save Changes
+				    </button>
+
+				</form>
+
+			    </section>
+
+			</div>
+
+		    </div>
+
+		</section>
+
+
+        </main>
+    </div>
+
+    <script src="../shared/js/api.js"></script>
+    <script src="../shared/js/auth.js"></script>
+    <script src="js/access.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

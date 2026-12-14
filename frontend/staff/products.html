@@ -68,13 +68,17 @@
                 </div>
 
 		<div class="staff-header__user">
-		    <div class="staff-header__avatar">J</div>
+                    <a href="profile.html" class="staff-header__user-button">
+                        <div class="staff-header__user-info">
+                            <div class="staff-header__avatar">?</div>
 
-		    <div>
-			<strong>John</strong>
-			<span>Staff</span>
-		    </div>
-		</div>
+                            <div class="staff-header__user-details">
+                                <strong>Loading...</strong>
+                                <span>Staff</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
             </header>
 
             <section class="staff-content">
@@ -194,13 +198,12 @@
 				</div>
 
 				<div class="form-group">
-				    <label for="product-icon">Product icon (emoji)</label>
+				    <label for="product-image-url">Product image URL</label>
 				    <input
-					type="text"
-					id="product-icon"
+					type="url"
+					id="product-image-url"
 					class="input"
-					maxlength="10"
-					placeholder="🍔"
+					placeholder="https://example.com/image.jpg"
 				    >
 				</div>
 

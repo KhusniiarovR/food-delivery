@@ -84,7 +84,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             userInfo?.classList.remove("hidden");
 
-            profileLink.href = "profile.html";
+            profileLink.href = ["staff", "admin"].includes(currentUser.role)
+                ? "../staff/profile.html"
+                : "profile.html";
 
             if (loginLabel) {
                 loginLabel.classList.add("hidden");

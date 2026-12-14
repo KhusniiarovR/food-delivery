@@ -23,7 +23,7 @@ const productNameInput = document.getElementById("product-name");
 const productDescriptionInput = document.getElementById("product-description");
 const productCategoryInput = document.getElementById("product-category");
 const productPriceInput = document.getElementById("product-price");
-const productIconInput = document.getElementById("product-icon");
+const productImageUrlInput = document.getElementById("product-image-url");
 
 
 /* ==============================
@@ -145,7 +145,7 @@ function openProductModal(product = null) {
         productDescriptionInput.value = product.description;
         productCategoryInput.value = String(product.categoryId);
         productPriceInput.value = product.price;
-        productIconInput.value = product.icon || "";
+        productImageUrlInput.value = product.imageUrl || "";
     } else {
         editingProductId = null;
         productModalTitle.textContent = "Add Product";
@@ -169,7 +169,7 @@ async function handleProductFormSubmit(event) {
     const description = productDescriptionInput.value.trim();
     const categoryId = Number(productCategoryInput.value);
     const price = Number(productPriceInput.value);
-    const icon = productIconInput.value.trim() || "🍽️";
+    const imageUrl = productImageUrlInput.value.trim();
 
     // Validate category
     const categoryExists = allCategories.some(
@@ -192,7 +192,8 @@ async function handleProductFormSubmit(event) {
 		name,
 		description,
 		category_id: categoryId,
-		price
+		price,
+		image_url: imageUrl || null
 	    };
 
 	    if (editingProductId !== null) {

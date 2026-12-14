@@ -604,6 +604,13 @@ function initCheckoutEvents() {
 
 async function initCheckout() {
     try {
+	const currentUser = await Auth.getCurrentUser();
+
+        if (!currentUser) {
+            window.location.href = "login.html";
+            return;
+        }
+
 	const [apiCategories, apiProducts] = await Promise.all([
 	    API.request("/categories/"),
 	    API.request("/products/"),
