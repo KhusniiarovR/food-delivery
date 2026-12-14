@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../shared/css/base.css">
     <link rel="stylesheet" href="../shared/css/components.css">
     <link rel="stylesheet" href="css/staff.css">
+    <link rel="stylesheet" href="css/orders.css">
 </head>
 <body>
 
@@ -81,38 +82,37 @@
 
                 <div class="staff-page-heading">
                     <h2>Overview</h2>
-                    <p>Here is what's happening at your café today.</p>
                 </div>
 
 
                 <!-- Statistics -->
-                <div class="dashboard-stats">
+		<div class="dashboard-stats">
 
-                    <div class="card dashboard-stat">
-                        <span>Total Orders</span>
-                        <strong>24</strong>
-                    </div>
+		    <div class="card dashboard-stat">
+			<span>Total Orders</span>
+			<strong id="total-orders">0</strong>
+		    </div>
 
-                    <div class="card dashboard-stat">
-                        <span>Pending Orders</span>
-                        <strong>5</strong>
-                    </div>
+		    <div class="card dashboard-stat">
+			<span>Pending Orders</span>
+			<strong id="pending-orders">0</strong>
+		    </div>
 
-                    <div class="card dashboard-stat">
-                        <span>Products</span>
-                        <strong>32</strong>
-                    </div>
+		    <div class="card dashboard-stat">
+			<span>Products</span>
+			<strong id="total-products">0</strong>
+		    </div>
 
-                    <div class="card dashboard-stat">
-                        <span>Categories</span>
-                        <strong>6</strong>
-                    </div>
+		    <div class="card dashboard-stat">
+			<span>Categories</span>
+			<strong id="total-categories">0</strong>
+		    </div>
 
-                </div>
+		</div>
 
 
                 <!-- Recent Orders -->
-                <div class="card dashboard-orders">
+                <div class="dashboard-orders__list" id="recent-orders">
 
                     <div class="dashboard-orders__header">
                         <div>
