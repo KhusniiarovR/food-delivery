@@ -15,7 +15,7 @@ DATABASE_URL = URL.create(
 
 engine = create_engine(
     DATABASE_URL,
-    echo=False
+    echo=True
 )
 
 SessionLocal = sessionmaker(

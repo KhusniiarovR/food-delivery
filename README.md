@@ -71,6 +71,7 @@ food-delivery/
 │   ├── customer/
 │   ├── shared/
 │   └── staff/
+├── university_required/
 ├── alembic.ini
 └── README.md
 ```
@@ -93,6 +94,8 @@ The database contains the following main tables:
 - `reviews` — customer reviews.
 
 Database schema changes are managed through Alembic migrations.
+
+![Database Diagram](./university_required/db_diagram_screenshot.png)
 
 ### Database backup
 
@@ -221,20 +224,17 @@ Additional endpoints:
 
 The frontend consists of static HTML, CSS, and JavaScript files.
 
-You can run it using the VS Code Live Server extension.
+You can run it using the VS Code Live Server extension or with the line below.
 
-Open the project in VS Code, right-click `frontend/customer/index.html`, and select **Open with Live Server**.
+```text
+python -m http.server 5500
+```
 
 The default customer interface URL is:
 
 ```text
 http://localhost:5500/frontend/customer/index.html
 ```
-
-The backend CORS configuration allows the following frontend origins:
-
-- `http://localhost:5500`
-- `http://127.0.0.1:5500`
 
 ## User Roles
 
@@ -258,3 +258,6 @@ Users can register through the customer interface. Staff and administrator accou
 - **Project:** Food House
 - **Course:** Database Course
 - **Institution:** American University of Central Asia (AUCA)
+
+## Oracle Certification
+![Oracle certification screenshot](./university_required/oracle_certification.png)
